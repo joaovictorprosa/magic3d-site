@@ -1,0 +1,6 @@
+# Magic 3D — Impressão 3D · Anápolis, GO
+User-agent: *
+Allow: /
+Disallow: /assets/js/config.js
+
+Sitemap: https://magic3dimpressao.com.br/sitemap.xml

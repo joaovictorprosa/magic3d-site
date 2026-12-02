@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Página não encontrada · Magic 3D</title>
+<meta name="robots" content="noindex, follow">
+<meta name="theme-color" content="#191627">
+<link rel="icon" href="/assets/img/favicon-32.png" sizes="32x32">
+<link rel="icon" href="/assets/img/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="/assets/fonts/fonts.css">
+<link rel="stylesheet" href="/assets/css/cliente.css">
+</head>
+<body class="cliente">
+
+<a class="skip" href="#conteudo">Ir para o conteúdo</a>
+
+<header class="cliTop">
+  <a class="cliTop__brand" href="/" aria-label="Magic 3D — início">
+    <img src="/assets/img/logo-wordmark-dark.svg" alt="magic — Impressão 3D" width="150" height="67">
+  </a>
+  <nav class="cliTop__nav mono">
+    <a href="/">Site</a>
+    <a href='/acompanhar'>Acompanhar pedido</a>
+    <a data-app href="https://app.magic3dimpressao.com.br/login" rel="noopener">Painel ↗</a>
+  </nav>
+</header>
+
+<main class="cliWrap" id="conteudo">
+  <section class="cliSearch">
+    <p class="eyebrow mono">ERRO 404</p>
+    <h1 class="cliSearch__title">Essa página <em>não existe</em>.</h1>
+    <p class="cliSearch__lead">
+      Talvez o link tenha mudado de lugar. Você pode voltar ao site, ver as peças que já
+      fabricamos ou acompanhar um pedido pelo código.
+    </p>
+
+    <div class="cliForm">
+      <div class="cliForm__row">
+        <a class="btn btn--solid" href="/">Voltar ao site <span aria-hidden="true">→</span></a>
+        <a class='btn btn--ghost' href='/acompanhar'>Acompanhar pedido</a>
+        <a class="btn btn--ghost" data-whatsapp data-msg="Olá, Magic 3D! Vim pelo site e queria um orçamento." href="https://wa.me/5562984215576?text=Ol%C3%A1%2C%20Magic%203D%21%20Vim%20pelo%20site%20e%20queria%20um%20or%C3%A7amento.">Pedir orçamento</a>
+      </div>
+    </div>
+  </section>
+
+  <aside class="cliHelp">
+    <div class="cliHelp__item">
+      <img src="/assets/img/icons3d/spark.svg" alt="" width="52" height="52" loading="lazy">
+      <div>
+        <h2>Peças sob encomenda</h2>
+        <p>São 25 peças no portfólio — de chaveiros a estátuas. <a href="/#galeria">Ver galeria</a>.</p>
+      </div>
+    </div>
+    <div class="cliHelp__item">
+      <img src="/assets/img/icons3d/entrega.svg" alt="" width="52" height="52" loading="lazy">
+      <div>
+        <h3>Entrega em toda Anápolis</h3>
+        <p>Produzimos no estúdio, no Jardim das Américas, e entregamos na sua casa.</p>
+      </div>
+    </div>
+    <div class="cliHelp__item">
+      <img src="/assets/img/icons3d/conversa.svg" alt="" width="52" height="52" loading="lazy">
+      <div>
+        <h3>Falar com a gente</h3>
+        <p>WhatsApp direto do estúdio: resposta rápida, orçamento sem compromisso.</p>
+      </div>
+    </div>
+  </aside>
+</main>
+
+<footer class="cliFoot mono">
+  <p>Magic 3D — Impressão 3D · Pequenas Mágicas Impressas · Anápolis, GO</p>
+  <p class="cliFoot__links">
+    <a data-whatsapp href="https://wa.me/5562984215576?text=Ol%C3%A1%2C%20Magic%203D%21%20Vim%20pelo%20site%20e%20gostaria%20de%20um%20or%C3%A7amento%20de%20uma%20pe%C3%A7a%20impressa%20em%203D.%20Posso%20te%20contar%20o%20que%20eu%20preciso%3F%20%F0%9F%98%8A">WhatsApp</a>
+    <a href="https://www.instagram.com/magic3dimp" target="_blank" rel="noopener">@magic3dimp</a>
+    <a href="mailto:magic3dimpressao@gmail.com">magic3dimpressao@gmail.com</a>
+    <a href="/">Voltar ao site</a>
+  </p>
+</footer>
+
+<script src="/assets/js/config.js"></script>
+<script>
+  /* links de WhatsApp desta página (o motion.js do site não roda aqui) */
+  (function () {
+    var CFG = window.MAGIC3D || {};
+    var num = String(CFG.whatsapp || '').replace(/\D/g, '');
+    Array.prototype.forEach.call(document.querySelectorAll('[data-whatsapp]'), function (a) {
+      var msg = a.dataset.msg || CFG.whatsappMessage || 'Olá, Magic 3D!';
+      a.href = 'https://wa.me/' + num + '?text=' + encodeURIComponent(msg);
+      a.target = '_blank'; a.rel = 'noopener';
+    });
+  })();
+</script>
+</body>
+</html>

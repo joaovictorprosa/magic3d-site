@@ -1,0 +1,169 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Acompanhar pedido · Magic 3D</title>
+<meta name="description" content="Acompanhe o status da produção do seu pedido na Magic 3D — é só digitar o código que enviamos no WhatsApp (ex.: MG-7X4K2).">
+<meta name="robots" content="noindex, follow">
+<meta name="theme-color" content="#191627">
+<link rel="canonical" href="https://magic3dimpressao.com.br/acompanhar">
+<link rel="icon" href="assets/img/favicon-32.png" sizes="32x32">
+<link rel="icon" href="assets/img/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="assets/img/apple-touch-icon.png">
+<link rel="manifest" href="site.webmanifest">
+<link rel="preconnect" href="https://oqiebvrvvxuenbvulfyy.supabase.co" crossorigin>
+<link rel="dns-prefetch" href="https://oqiebvrvvxuenbvulfyy.supabase.co">
+<link rel="stylesheet" href="assets/fonts/fonts.css">
+<link rel="stylesheet" href="assets/css/cliente.css">
+</head>
+<body class="cliente">
+
+<a class="skip" href="#track">Ir para a consulta do pedido</a>
+
+<!-- ── topo ── -->
+<header class="cliTop">
+  <a class="cliTop__brand" href="./" aria-label="Magic 3D — voltar ao site">
+    <img src="assets/img/logo-wordmark-dark.svg" alt="magic — Impressão 3D" width="150" height="67">
+  </a>
+  <nav class="cliTop__nav mono">
+    <a href="./">Site</a>
+    <a aria-current='page' href='/acompanhar'>Acompanhar pedido</a>
+  </nav>
+</header>
+
+<main class="cliWrap" id="track">
+
+  <h1 class="sr-only">Acompanhar pedido — Magic 3D Impressão 3D</h1>
+
+  <!-- ── busca ── -->
+  <section class="cliSearch" id="cliSearch">
+    <p class="eyebrow mono">ÁREA DO CLIENTE</p>
+    <h2 class="cliSearch__title">Acompanhe seu <em>pedido</em>.</h2>
+    <p class="cliSearch__lead">
+      Digite o código que a Magic 3D enviou para você no WhatsApp — ele aparece assim:
+      <span class="mono cliCode">MG-7X4K2</span>
+    </p>
+
+    <form class="cliForm" id="cliForm" novalidate>
+      <label class="cliForm__label mono" for="codigo">CÓDIGO DO PEDIDO</label>
+      <div class="cliForm__row">
+        <input class="cliForm__input mono" id="codigo" name="codigo" type="text" inputmode="text"
+               autocomplete="off" autocapitalize="characters" spellcheck="false" maxlength="14"
+               placeholder="MG-" aria-describedby="cliHint" required>
+        <button class="btn btn--solid" type="submit" id="cliBuscar">Acompanhar <span aria-hidden="true">→</span></button>
+      </div>
+      <p class="cliForm__hint mono" id="cliHint">PERDEU O CÓDIGO? <a data-whatsapp data-msg="Olá, Magic 3D! Preciso do código de acompanhamento do meu pedido." href="https://wa.me/5562984215576?text=Ol%C3%A1%2C%20Magic%203D%21%20Preciso%20do%20c%C3%B3digo%20de%20acompanhamento%20do%20meu%20pedido.">FALE NO WHATSAPP</a></p>
+
+      <div class="cliRecentes" id="cliRecentes" hidden>
+        <span class="cliRecentes__label mono">CONSULTADOS NESTE APARELHO</span>
+        <div class="cliRecentes__lista" id="cliRecentesLista"></div>
+      </div>
+    </form>
+  </section>
+
+  <!-- ── resultado ── -->
+  <section class="cliResult" id="cliResult" hidden></section>
+
+  <!-- ── estado: carregando ── -->
+  <section class="cliState" id="cliLoading" hidden>
+    <span class="cliSpinner" aria-hidden="true"></span>
+    <p class="mono">CONSULTANDO O PEDIDO…</p>
+  </section>
+
+  <!-- ── estado: não encontrado / erro ── -->
+  <section class="cliState cliState--msg" id="cliErro" hidden>
+    <img class="cliState__icon" src="assets/img/icons3d/conversa.svg" alt="" width="72" height="72" loading="lazy">
+    <h2 id="cliErroTitulo">Pedido não encontrado</h2>
+    <p id="cliErroTexto" class="cliState__text"></p>
+    <div class="cliState__acoes">
+      <button class="btn btn--ghost" type="button" id="cliTentar">Tentar de novo</button>
+      <a class="btn btn--solid" data-whatsapp data-msg="Olá, Magic 3D! Não consegui acompanhar meu pedido pelo site. Podem me ajudar?" href="https://wa.me/5562984215576?text=Ol%C3%A1%2C%20Magic%203D%21%20N%C3%A3o%20consegui%20acompanhar%20meu%20pedido%20pelo%20site.%20Podem%20me%20ajudar%3F">Falar com a Magic 3D</a>
+    </div>
+  </section>
+
+  <!-- ── ajudas ── -->
+  <aside class="cliHelp" id="cliHelp">
+    <div class="cliHelp__item">
+      <img src="assets/img/icons3d/entrega.svg" alt="" width="52" height="52" loading="lazy">
+      <div>
+        <h3>Entrega em toda Anápolis</h3>
+        <p>Produzimos sob encomenda e entregamos em toda a cidade. O prazo combinado aparece no seu pedido.</p>
+      </div>
+    </div>
+    <div class="cliHelp__item">
+      <img src="assets/img/icons3d/conversa.svg" alt="" width="52" height="52" loading="lazy">
+      <div>
+        <h3>Dúvida no meio do caminho?</h3>
+        <p>Chama no WhatsApp com o seu código em mãos — respondemos direto do estúdio.</p>
+      </div>
+    </div>
+    <div class="cliHelp__item">
+      <img src="assets/img/icons3d/personalizados.svg" alt="" width="52" height="52" loading="lazy">
+      <div>
+        <h3>Quer uma peça sob medida?</h3>
+        <p>Manda a ideia, o desenho ou a referência. A gente modela, imprime e entrega.</p>
+      </div>
+    </div>
+  </aside>
+</main>
+
+<footer class="cliFoot mono">
+  <p>Magic 3D — Impressão 3D · Pequenas Mágicas Impressas · Anápolis, GO</p>
+  <p class="cliFoot__links">
+    <a data-whatsapp href="https://wa.me/5562984215576?text=Ol%C3%A1%2C%20Magic%203D%21%20Vim%20pelo%20site%20e%20gostaria%20de%20um%20or%C3%A7amento%20de%20uma%20pe%C3%A7a%20impressa%20em%203D.%20Posso%20te%20contar%20o%20que%20eu%20preciso%3F%20%F0%9F%98%8A">WhatsApp</a>
+    <a href="https://www.instagram.com/magic3dimp" target="_blank" rel="noopener">@magic3dimp</a>
+    <a href="mailto:magic3dimpressao@gmail.com">magic3dimpressao@gmail.com</a>
+    <a href="./">Voltar ao site</a>
+  </p>
+</footer>
+
+<!-- modelo do resultado (clonado pelo JS) -->
+<template id="tplPedido">
+  <article class="pedido">
+    <header class="pedido__head">
+      <div>
+        <p class="eyebrow mono" data-codigo>PEDIDO</p>
+        <h2 class="pedido__hello" data-cliente>Seu pedido</h2>
+        <p class="pedido__desc" data-descricao hidden></p>
+      </div>
+      <span class="pedido__badge mono" data-statusBadge>—</span>
+    </header>
+
+    <div class="pedido__grid">
+      <section class="pedido__card">
+        <p class="pedido__cardTitle mono">STATUS DA PRODUÇÃO</p>
+        <ol class="timeline" data-timeline></ol>
+        <p class="pedido__atualizado mono" data-atualizado></p>
+      </section>
+
+      <div class="pedido__col">
+        <section class="pedido__card">
+          <p class="pedido__cardTitle mono">ENTREGA</p>
+          <p class="pedido__big" data-prazo>—</p>
+          <p class="pedido__small" data-obs hidden></p>
+        </section>
+
+        <section class="pedido__card">
+          <p class="pedido__cardTitle mono">PAGAMENTO</p>
+          <p class="pedido__big" data-pagamentoStatus>—</p>
+          <dl class="pedido__vals mono">
+            <div><dt>Total</dt><dd data-total>—</dd></div>
+            <div><dt>Pago</dt><dd data-pago>—</dd></div>
+            <div data-restanteRow><dt>Falta</dt><dd data-restante>—</dd></div>
+          </dl>
+        </section>
+
+        <div class="pedido__acoes">
+          <a class="btn btn--solid" data-whatsapp data-msg="" href="https://wa.me/5562984215576?text=Ol%C3%A1%2C%20Magic%203D%21%20Vim%20pelo%20site%20e%20gostaria%20de%20um%20or%C3%A7amento%20de%20uma%20pe%C3%A7a%20impressa%20em%203D.%20Posso%20te%20contar%20o%20que%20eu%20preciso%3F%20%F0%9F%98%8A">Falar sobre este pedido</a>
+          <a class="btn btn--ghost" data-appAbrir target="_blank" rel="noopener" href="https://app.magic3dimpressao.com.br/login">Abrir no app <span aria-hidden="true">↗</span></a>
+        </div>
+      </div>
+    </div>
+  </article>
+</template>
+
+<script src="assets/js/config.js"></script>
+<script src="assets/js/tracking.js"></script>
+</body>
+</html>

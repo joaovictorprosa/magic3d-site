@@ -1,0 +1,866 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Magic 3D — Impressão 3D em Anápolis | Pequenas Mágicas Impressas</title>
+<meta name="description" content="Estúdio de impressão 3D em Anápolis, GO. Peças decorativas, colecionáveis, utilitários e projetos personalizados — design, cor e acabamento pensados por um designer. Entrega em toda Anápolis.">
+<meta name="theme-color" content="#191627">
+<meta name="color-scheme" content="dark">
+<link rel="canonical" href="https://magic3dimpressao.com.br/">
+
+<!-- Open Graph / Social -->
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Magic 3D — Impressão 3D">
+<meta property="og:title" content="Magic 3D — Pequenas Mágicas Impressas">
+<meta property="og:description" content="Transformamos ideias em objetos reais. Design, cor e tecnologia 3D — tudo em uma peça. Anápolis, GO.">
+<meta property="og:url" content="https://magic3dimpressao.com.br/">
+<meta property="og:image" content="https://magic3dimpressao.com.br/assets/img/og-image.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:locale" content="pt_BR">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Magic 3D — Pequenas Mágicas Impressas">
+<meta name="twitter:description" content="Estúdio de impressão 3D em Anápolis, GO. Qualquer ideia, qualquer nicho.">
+<meta name="twitter:image" content="https://magic3dimpressao.com.br/assets/img/og-image.jpg">
+
+<link rel="icon" href="assets/img/favicon.ico" sizes="any">
+<link rel="icon" type="image/svg+xml" href="assets/img/favicon.svg">
+<link rel="apple-touch-icon" href="assets/img/apple-touch-icon.png">
+<link rel="manifest" href="site.webmanifest">
+
+<!-- Fontes self-hosted (Poppins + JetBrains Mono) -->
+<link rel="preload" as="font" type="font/woff2" href="assets/fonts/Poppins-400-latin.woff2" crossorigin>
+<link rel="preload" as="font" type="font/woff2" href="assets/fonts/Poppins-600-latin.woff2" crossorigin>
+<link rel="preload" as="font" type="font/woff2" href="assets/fonts/Poppins-400-latin.woff2" crossorigin>
+<link rel="preload" as="font" type="font/woff2" href="assets/fonts/Poppins-600-latin.woff2" crossorigin>
+<link rel="stylesheet" href="assets/fonts/fonts.css">
+<noscript>
+  <style>
+    /* Sem JavaScript a página continua completa e legível */
+    #loader, .cursor, .grain { display: none !important; }
+    .js .reveal-up, .reveal-up { opacity: 1 !important; transform: none !important; }
+    .hero__sparkFill { opacity: 1 !important; }
+    .hero__sparkDraw { stroke-dashoffset: 0 !important; }
+    .process__gl { display: none !important; }
+  </style>
+</noscript>
+<link rel="stylesheet" href="assets/css/base.css">
+<link rel="stylesheet" href="assets/css/sections.css">
+
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "LocalBusiness",
+  "name": "Magic 3D — Impressão 3D",
+  "slogan": "Pequenas Mágicas Impressas",
+  "description": "Estúdio de impressão 3D em Anápolis, GO. Peças decorativas, religiosas, colecionáveis, utilitários, chaveiros e projetos personalizados sob encomenda.",
+  "image": "assets/img/og-image.jpg",
+  "logo": "assets/img/logo-dark.svg",
+  "email": "magic3dimpressao@gmail.com",
+  "telephone": "+55 62 98421-5576",
+  "address": {
+    "@type": "PostalAddress",
+    "streetAddress": "Av. Dr. Vital Brasil, 220 — Condomínio Jardins do Éden II",
+    "addressLocality": "Anápolis",
+    "addressRegion": "GO",
+    "postalCode": "75070-425",
+    "addressCountry": "BR"
+  },
+  "geo": { "@type": "GeoCoordinates", "latitude": -16.2915949, "longitude": -48.9490902 },
+  "hasMap": "https://www.google.com/maps/search/?api=1&query=-16.2915949,-48.9490902",
+  "address": { "@type": "PostalAddress", "addressLocality": "Anápolis", "addressRegion": "GO", "addressCountry": "BR" },
+  "areaServed": { "@type": "City", "name": "Anápolis" },
+  "sameAs": [ "https://www.instagram.com/magic3dimp" ],
+  "founder": { "@type": "Person", "name": "João Víctor Pedro Rosa", "jobTitle": "Designer e fundador" },
+  "knowsAbout": ["Impressão 3D", "Modelagem 3D", "Design de produto", "PLA", "PETG", "TPU"]
+}
+</script>
+</head>
+
+<body class="is-loading">
+
+<!-- ══════════════ SEÇÃO 0 — LOADER ══════════════ -->
+<div class="loader" id="loader" role="status" aria-live="polite" aria-label="Carregando o site">
+  <div class="loader__inner">
+    <svg class="loader__spark" viewBox="-1.05 -1.05 2.1 2.1" aria-hidden="true">
+      <use href="#spark-symbol"></use>
+    </svg>
+    <div class="loader__meta">
+      <span class="mono">MAGIC 3D</span>
+      <span class="mono" id="loaderPct">000%</span>
+    </div>
+    <div class="loader__bar"><i id="loaderBar"></i></div>
+    <p class="loader__hint mono" id="loaderHint">CARREGANDO ESTÚDIO</p>
+  </div>
+</div>
+
+<!-- overlay de grão + linhas técnicas -->
+<div class="grain" aria-hidden="true"></div>
+<div class="rules" aria-hidden="true">
+  <i style="--x:8%"></i><i style="--x:24%"></i><i style="--x:50%"></i><i style="--x:76%"></i><i style="--x:92%"></i>
+</div>
+
+<!-- cursor customizado (desktop) -->
+<div class="cursor" id="cursor" aria-hidden="true"><span></span></div>
+
+<a class="skip" href="#main">Ir para o conteúdo</a>
+
+<!-- ══════════════ NAV ══════════════ -->
+<header class="nav" id="nav">
+  <a class="nav__brand" href="#hero" aria-label="Magic 3D — início">
+    <svg class="nav__spark" viewBox="-1.05 -1.05 2.1 2.1" aria-hidden="true"><use href="#spark-symbol"></use></svg>
+    <span class="nav__wordmark">
+      <img src="assets/img/logo-wordmark-dark.svg" alt="magic — Impressão 3D" width="198" height="89" fetchpriority="high" decoding="async">
+    </span>
+  </a>
+
+  <nav class="nav__links" aria-label="Seções">
+    <a href="#processo">Processo</a>
+    <a href="#trabalhos">O que fazemos</a>
+    <a href="#galeria">Peças</a>
+    <a href="#personalizados">Personalizados</a>
+    <a class='nav__cliente' href='/acompanhar'>Acompanhar pedido</a>
+  </nav>
+
+  <a class="nav__app" data-app href="https://app.magic3dimpressao.com.br/login" title="Painel de gestão da Magic 3D (equipe)" aria-label="Abrir o painel de gestão da Magic 3D em nova aba">
+    <span class="nav__appDot" aria-hidden="true"></span>
+    <span class="nav__appLabel">Painel</span>
+    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 17 17 7M9 7h8v8" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg>
+  </a>
+
+  <a class="btn btn--ghost nav__cta" data-whatsapp data-cursor="link" href="https://wa.me/5562984215576?text=Ol%C3%A1%2C%20Magic%203D%21%20Vim%20pelo%20site%20e%20gostaria%20de%20um%20or%C3%A7amento%20de%20uma%20pe%C3%A7a%20impressa%20em%203D.%20Posso%20te%20contar%20o%20que%20eu%20preciso%3F%20%F0%9F%98%8A">
+    <span>Orçamento</span>
+    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h12M13 6l6 6-6 6" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+  </a>
+
+  <button class="nav__burger" id="burger" aria-label="Abrir menu" aria-expanded="false" aria-controls="menu">
+    <i></i><i></i>
+  </button>
+</header>
+
+<div class="menu" id="menu" hidden>
+  <nav aria-label="Menu">
+    <a href="#processo"><em class="mono">01</em> Processo</a>
+    <a href="#trabalhos"><em class="mono">02</em> O que fazemos</a>
+    <a href="#galeria"><em class="mono">03</em> Peças</a>
+    <a href="#porque"><em class="mono">04</em> Por que a Magic</a>
+    <a href="#personalizados"><em class="mono">05</em> Personalizados</a>
+    <a href="#entrega"><em class="mono">06</em> Entrega</a>
+    <a class='menu__cliente' href='/acompanhar'><em class="mono">07</em> Acompanhar pedido</a>
+  </nav>
+  <div class="menu__foot" role="region" aria-label="Contato rápido">
+    <a class="btn btn--solid" data-whatsapp href="https://wa.me/5562984215576?text=Ol%C3%A1%2C%20Magic%203D%21%20Vim%20pelo%20site%20e%20gostaria%20de%20um%20or%C3%A7amento%20de%20uma%20pe%C3%A7a%20impressa%20em%203D.%20Posso%20te%20contar%20o%20que%20eu%20preciso%3F%20%F0%9F%98%8A">Solicite um orçamento</a>
+    <a class="btn btn--ghost menu__app" data-app href="https://app.magic3dimpressao.com.br/login" target="_blank" rel="noopener">Painel da equipe <span aria-hidden="true">↗</span></a>
+    <p class="mono">ANÁPOLIS · GO · <a href="https://www.instagram.com/magic3dimp" target="_blank" rel="noopener">@magic3dimp</a></p>
+  </div>
+</div>
+
+<main id="main">
+
+  <!-- ══════════════ SEÇÃO 1 — HERO ══════════════ -->
+  <section class="hero" id="hero">
+    <canvas class="hero__particles" id="heroParticles" aria-hidden="true"></canvas>
+
+    <div class="hero__grid">
+      <div class="hero__copy">
+        <p class="eyebrow mono reveal-up">ESTÚDIO DE IMPRESSÃO 3D · ANÁPOLIS, GO</p>
+        <h1 class="hero__title">
+          <span class="letters" data-letters="Pequenas">Pequenas</span>
+          <span class="letters letters--accent" data-letters="Mágicas">Mágicas</span>
+          <span class="letters" data-letters="Impressas">Impressas</span>
+        </h1>
+        <p class="hero__sub reveal-up">
+          Transformamos ideias em objetos reais. Design, cor e tecnologia 3D — tudo em uma peça.
+        </p>
+        <div class="hero__actions reveal-up">
+          <a class="btn btn--solid" href="#trabalhos" data-cursor="link">Conheça nosso trabalho</a>
+          <a class="btn btn--ghost" data-whatsapp data-cursor="link" href="https://wa.me/5562984215576?text=Ol%C3%A1%2C%20Magic%203D%21%20Vim%20pelo%20site%20e%20gostaria%20de%20um%20or%C3%A7amento%20de%20uma%20pe%C3%A7a%20impressa%20em%203D.%20Posso%20te%20contar%20o%20que%20eu%20preciso%3F%20%F0%9F%98%8A">Solicite um orçamento</a>
+        </div>
+        <dl class="hero__facts mono reveal-up">
+          <div>
+            <span class="fact__icon" aria-hidden="true"><img src="assets/img/icons3d/filamento.svg" alt="" width="44" height="44" loading="lazy"></span>
+            <dt>Filamentos</dt><dd>PLA · PETG · TPU</dd>
+          </div>
+          <div>
+            <span class="fact__icon" aria-hidden="true"><img src="assets/img/icons3d/entrega.svg" alt="" width="44" height="44" loading="lazy"></span>
+            <dt>Entrega</dt><dd>Toda Anápolis</dd>
+          </div>
+          <div>
+            <span class="fact__icon" aria-hidden="true"><img src="assets/img/icons3d/personalizados.svg" alt="" width="44" height="44" loading="lazy"></span>
+            <dt>Projetos</dt><dd>Sob encomenda</dd>
+          </div>
+        </dl>
+      </div>
+
+      <div class="hero__mark">
+        <div class="hero__markGlow" aria-hidden="true"></div>
+        <svg class="hero__spark" id="heroSpark" viewBox="-1.05 -1.05 2.1 2.1" aria-label="Símbolo Magic 3D">
+          <use href="#spark-symbol" class="hero__sparkFill"></use>
+          <use href="#spark-outline" class="hero__sparkDraw"></use>
+        </svg>
+        <div class="hero__markMeta mono">
+          <span>M / 3 / SPARK</span>
+          <span id="heroHint">DRAW TO ROTATE</span>
+        </div>
+      </div>
+    </div>
+
+    <a class="hero__scroll" href="#processo" aria-label="Rolar para o processo">
+      <span class="mono">DESLIZE</span>
+      <i aria-hidden="true"></i>
+    </a>
+  </section>
+
+  <!-- ══════════════ SEÇÃO 2 — PROCESSO (3D scroll-driven) ══════════════ -->
+  <section class="process" id="processo">
+    <div class="process__stage">
+      <canvas class="process__gl" id="gl" aria-hidden="true"></canvas>
+      <div class="process__vignette" aria-hidden="true"></div>
+
+      <div class="process__hud" aria-hidden="true">
+        <div class="hud__row">
+          <span class="hud__icon" aria-hidden="true"><img id="hudIcon" src="assets/img/icons3d/ideia.svg" alt="" width="36" height="36" decoding="async"></span>
+          <span class="mono" id="hudState">SKETCH</span>
+          <span class="mono" id="hudPct">001 / 005</span>
+        </div>
+        <div class="hud__track"><i id="hudBar"></i></div>
+        <div class="hud__row hud__row--dim">
+          <span class="mono" id="hudMeta">MESH — RESOLUÇÃO 0.12MM</span>
+          <span class="mono" id="hudLayer">CAMADA 0000</span>
+        </div>
+      </div>
+
+      <p class="process__fallback" id="glFallback">
+        <svg viewBox="-1.05 -1.05 2.1 2.1" aria-hidden="true"><use href="#spark-symbol"></use></svg>
+      </p>
+    </div>
+
+    <div class="process__rail" aria-hidden="true"><i id="railBar"></i></div>
+
+        <h2 class="sr-only">Como nasce uma peça Magic 3D</h2>
+    <ol class="steps">
+      <li class="step" data-step="1">
+        <div class="step__body">
+          <p class="step__num mono"><img class="step__icon" src="assets/img/icons3d/ideia.svg" alt="" width="38" height="38" loading="lazy" decoding="async">01 / IDEIA</p>
+          <h3 class="step__title">Tudo começa com um <em>conceito</em>.</h3>
+          <p class="step__text">Uma necessidade, um desejo, uma ideia que ainda não existe no mundo físico.</p>
+        </div>
+      </li>
+      <li class="step" data-step="2">
+        <div class="step__body">
+          <p class="step__num mono"><img class="step__icon" src="assets/img/icons3d/design.svg" alt="" width="38" height="38" loading="lazy" decoding="async">02 / DESIGN</p>
+          <h3 class="step__title">Cada peça é desenhada com <em>intenção</em>.</h3>
+          <p class="step__text">Forma, proporção e cor são decisões de design — não acidentes.</p>
+        </div>
+      </li>
+      <li class="step" data-step="3">
+        <div class="step__body">
+          <p class="step__num mono"><img class="step__icon" src="assets/img/icons3d/modelagem.svg" alt="" width="38" height="38" loading="lazy" decoding="async">03 / MODELAGEM 3D</p>
+          <h3 class="step__title">O conceito ganha <em>volume</em>.</h3>
+          <p class="step__text">Modelagem digital com precisão milimétrica, pronta para se tornar real.</p>
+        </div>
+      </li>
+      <li class="step" data-step="4">
+        <div class="step__body">
+          <p class="step__num mono"><img class="step__icon" src="assets/img/icons3d/bico.svg" alt="" width="38" height="38" loading="lazy" decoding="async">04 / IMPRESSÃO</p>
+          <h3 class="step__title">Camada por camada, a mágica <em>acontece</em>.</h3>
+          <p class="step__text">Filamentos de alta qualidade, cores vibrantes, detalhes que impressionam.</p>
+        </div>
+      </li>
+      <li class="step" data-step="5">
+        <div class="step__body">
+          <p class="step__num mono"><img class="step__icon" src="assets/img/icons3d/produto.svg" alt="" width="38" height="38" loading="lazy" decoding="async">05 / PRODUTO FINAL</p>
+          <h3 class="step__title">Da tela para as suas <em>mãos</em>.</h3>
+          <p class="step__text">Um objeto único, feito com a mesma atenção que um designer dedica a uma marca.</p>
+        </div>
+      </li>
+    </ol>
+  </section>
+
+  <!-- ══════════════ SEÇÃO 3 — O QUE FAZEMOS ══════════════ -->
+  <section class="niches" id="trabalhos">
+    <header class="sectionHead">
+      <p class="eyebrow mono reveal-up">02 / NICHOS</p>
+      <h2 class="sectionHead__title reveal-up">Qualquer ideia.<br><em>Qualquer nicho.</em></h2>
+      <p class="sectionHead__lead reveal-up">
+        Não somos uma loja de prateleira. Somos um estúdio de fabricação.
+        Se você consegue imaginar, a gente imprime.
+      </p>
+    </header>
+
+    <ul class="cards" id="cards">
+      <li class="card" style="--cardimg:url(/assets/img/gallery/placeholder-03.jpg)" data-tilt>
+        <span class="card__icon3d" aria-hidden="true">
+          <img src="assets/img/icons3d/fe.svg" alt="" width="72" height="72" loading="lazy" decoding="async">
+        </span>
+        <h3>Fé</h3>
+        <p>Imagens, símbolos e figuras religiosas com acabamento premium.</p>
+        <span class="card__idx mono">01</span>
+      
+        <span class="card__go mono" aria-hidden="true">Orçamento →</span>
+        <a class="card__link" data-whatsapp data-msg="Olá, Magic 3D! Quero um orçamento de uma peça de FÉ. Posso te contar o que eu preciso? ✨" aria-label="Pedir orçamento de Fé pelo WhatsApp" href="https://wa.me/5562984215576?text=Ol%C3%A1%2C%20Magic%203D%21%20Quero%20um%20or%C3%A7amento%20de%20uma%20pe%C3%A7a%20de%20F%C3%89.%20Posso%20te%20contar%20o%20que%20eu%20preciso%3F%20%E2%9C%A8"></a></li>
+      <li class="card" style="--cardimg:url(/assets/img/gallery/placeholder-01.jpg)" data-tilt>
+        <span class="card__icon3d" aria-hidden="true">
+          <img src="assets/img/icons3d/decoracao.svg" alt="" width="72" height="72" loading="lazy" decoding="async">
+        </span>
+        <h3>Decoração</h3>
+        <p>Peças que transformam ambientes com personalidade.</p>
+        <span class="card__idx mono">02</span>
+      
+        <span class="card__go mono" aria-hidden="true">Orçamento →</span>
+        <a class="card__link" data-whatsapp data-msg="Olá, Magic 3D! Quero um orçamento de uma peça de DECORAÇÃO. Posso te contar o que eu preciso? ✨" aria-label="Pedir orçamento de Decoração pelo WhatsApp" href="https://wa.me/5562984215576?text=Ol%C3%A1%2C%20Magic%203D%21%20Quero%20um%20or%C3%A7amento%20de%20uma%20pe%C3%A7a%20de%20DECORA%C3%87%C3%83O.%20Posso%20te%20contar%20o%20que%20eu%20preciso%3F%20%E2%9C%A8"></a></li>
+      <li class="card" data-tilt>
+        <span class="card__icon3d" aria-hidden="true">
+          <img src="assets/img/icons3d/casa.svg" alt="" width="72" height="72" loading="lazy" decoding="async">
+        </span>
+        <h3>Casa</h3>
+        <p>Utilitários do dia a dia com forma pensada.</p>
+        <span class="card__idx mono">03</span>
+      
+        <span class="card__go mono" aria-hidden="true">Orçamento →</span>
+        <a class="card__link" data-whatsapp data-msg="Olá, Magic 3D! Quero um orçamento de uma peça de CASA. Posso te contar o que eu preciso? ✨" aria-label="Pedir orçamento de Casa pelo WhatsApp" href="https://wa.me/5562984215576?text=Ol%C3%A1%2C%20Magic%203D%21%20Quero%20um%20or%C3%A7amento%20de%20uma%20pe%C3%A7a%20de%20CASA.%20Posso%20te%20contar%20o%20que%20eu%20preciso%3F%20%E2%9C%A8"></a></li>
+      <li class="card" style="--cardimg:url(/assets/img/gallery/placeholder-02.jpg)" data-tilt>
+        <span class="card__icon3d" aria-hidden="true">
+          <img src="assets/img/icons3d/colecionaveis.svg" alt="" width="72" height="72" loading="lazy" decoding="async">
+        </span>
+        <h3>Colecionáveis</h3>
+        <p>Dragões, figuras, miniaturas e peças articuladas.</p>
+        <span class="card__idx mono">04</span>
+      
+        <span class="card__go mono" aria-hidden="true">Orçamento →</span>
+        <a class="card__link" data-whatsapp data-msg="Olá, Magic 3D! Quero um orçamento de uma peça de COLECIONÁVEIS. Posso te contar o que eu preciso? ✨" aria-label="Pedir orçamento de Colecionáveis pelo WhatsApp" href="https://wa.me/5562984215576?text=Ol%C3%A1%2C%20Magic%203D%21%20Quero%20um%20or%C3%A7amento%20de%20uma%20pe%C3%A7a%20de%20COLECION%C3%81VEIS.%20Posso%20te%20contar%20o%20que%20eu%20preciso%3F%20%E2%9C%A8"></a></li>
+      <li class="card" data-tilt>
+        <span class="card__icon3d" aria-hidden="true">
+          <img src="assets/img/icons3d/chaveiros.svg" alt="" width="72" height="72" loading="lazy" decoding="async">
+        </span>
+        <h3>Chaveiros</h3>
+        <p>Acessórios únicos que ninguém mais vai ter.</p>
+        <span class="card__idx mono">05</span>
+      
+        <span class="card__go mono" aria-hidden="true">Orçamento →</span>
+        <a class="card__link" data-whatsapp data-msg="Olá, Magic 3D! Quero um orçamento de uma peça de CHAVEIROS. Posso te contar o que eu preciso? ✨" aria-label="Pedir orçamento de Chaveiros pelo WhatsApp" href="https://wa.me/5562984215576?text=Ol%C3%A1%2C%20Magic%203D%21%20Quero%20um%20or%C3%A7amento%20de%20uma%20pe%C3%A7a%20de%20CHAVEIROS.%20Posso%20te%20contar%20o%20que%20eu%20preciso%3F%20%E2%9C%A8"></a></li>
+      <li class="card" style="--cardimg:url(/assets/img/gallery/placeholder-04.jpg)" data-tilt>
+        <span class="card__icon3d" aria-hidden="true">
+          <img src="assets/img/icons3d/utilitarios.svg" alt="" width="72" height="72" loading="lazy" decoding="async">
+        </span>
+        <h3>Utilitários</h3>
+        <p>Cases, suportes e organizadores — função com forma.</p>
+        <span class="card__idx mono">06</span>
+      
+        <span class="card__go mono" aria-hidden="true">Orçamento →</span>
+        <a class="card__link" data-whatsapp data-msg="Olá, Magic 3D! Quero um orçamento de uma peça de UTILITÁRIOS. Posso te contar o que eu preciso? ✨" aria-label="Pedir orçamento de Utilitários pelo WhatsApp" href="https://wa.me/5562984215576?text=Ol%C3%A1%2C%20Magic%203D%21%20Quero%20um%20or%C3%A7amento%20de%20uma%20pe%C3%A7a%20de%20UTILIT%C3%81RIOS.%20Posso%20te%20contar%20o%20que%20eu%20preciso%3F%20%E2%9C%A8"></a></li>
+      <li class="card" data-tilt>
+        <span class="card__icon3d" aria-hidden="true">
+          <img src="assets/img/icons3d/outros.svg" alt="" width="72" height="72" loading="lazy" decoding="async">
+        </span>
+        <h3>Outros</h3>
+        <p>Troféus, brindes, presentes e o que mais a ideia pedir.</p>
+        <span class="card__idx mono">07</span>
+      
+        <span class="card__go mono" aria-hidden="true">Orçamento →</span>
+        <a class="card__link" data-whatsapp data-msg="Olá, Magic 3D! Quero um orçamento de uma peça de OUTROS. Posso te contar o que eu preciso? ✨" aria-label="Pedir orçamento de Outros pelo WhatsApp" href="https://wa.me/5562984215576?text=Ol%C3%A1%2C%20Magic%203D%21%20Quero%20um%20or%C3%A7amento%20de%20uma%20pe%C3%A7a%20de%20OUTROS.%20Posso%20te%20contar%20o%20que%20eu%20preciso%3F%20%E2%9C%A8"></a></li>
+      <li class="card card--accent" data-tilt>
+        <span class="card__icon3d" aria-hidden="true">
+          <img src="assets/img/icons3d/personalizados.svg" alt="" width="72" height="72" loading="lazy" decoding="async">
+        </span>
+        <h3>Personalizados</h3>
+        <p>Sua ideia, seu projeto, seu produto sob medida.</p>
+        <span class="card__idx mono">08</span>
+      
+        <span class="card__go mono" aria-hidden="true">Orçamento →</span>
+        <a class="card__link" data-whatsapp data-msg="Olá, Magic 3D! Quero um orçamento de uma peça de PERSONALIZADOS. Posso te contar o que eu preciso? ✨" aria-label="Pedir orçamento de Personalizados pelo WhatsApp" href="https://wa.me/5562984215576?text=Ol%C3%A1%2C%20Magic%203D%21%20Quero%20um%20or%C3%A7amento%20de%20uma%20pe%C3%A7a%20de%20PERSONALIZADOS.%20Posso%20te%20contar%20o%20que%20eu%20preciso%3F%20%E2%9C%A8"></a></li>
+    </ul>
+  </section>
+
+  <!-- ══════════════ SEÇÃO 4 — GALERIA ══════════════ -->
+  <section class="gallery" id="galeria">
+    <div class="gallery__pin">
+      <header class="gallery__head">
+        <p class="eyebrow mono">03 / PEÇAS FABRICADAS</p>
+        <h2 class="gallery__title">Cada peça conta uma <em>história</em>.</h2>
+        <p class="gallery__sub">25 peças reais, fabricadas no estúdio — de Anápolis para o mundo. Toque em uma peça para ver em tamanho real.</p>
+      </header>
+
+      <p class="sr-only" id="galLive" role="status" aria-live="polite">25 peças no portfólio. Toque em uma peça para ampliar.</p>
+
+      <div class="gallery__track" id="galTrack">
+        <figure class="shot" data-cat="fe" data-cor="#B69AB6" style="--cor:#B69AB6">
+          <div class="shot__frame">
+            <img src="assets/img/produtos/produto-02.jpg" srcset="assets/img/produtos/produto-02-820.jpg 820w, assets/img/produtos/produto-02.jpg 941w"
+                 sizes="(max-width: 760px) 82vw, 40vw" width="941" height="1672"
+                 alt="Anjo São Miguel — peça impressa em 3D pela Magic 3D" loading="lazy" decoding="async">
+          
+            <button class="shot__open" type="button" aria-label="Ver «Anjo São Miguel» em tamanho real"><span class="shot__zoom mono" aria-hidden="true">AMPLIAR</span></button>
+          </div>
+          <figcaption><span class="mono">FÉ</span><em>Anjo São Miguel</em></figcaption>
+        </figure>
+        <figure class="shot" data-cat="fe" data-cor="#B67E46" style="--cor:#B67E46">
+          <div class="shot__frame">
+            <img src="assets/img/produtos/produto-15.jpg" srcset="assets/img/produtos/produto-15-820.jpg 820w, assets/img/produtos/produto-15.jpg 900w"
+                 sizes="(max-width: 760px) 82vw, 40vw" width="900" height="1600"
+                 alt="Nossa Senhora Aparecida — peça impressa em 3D pela Magic 3D" loading="lazy" decoding="async">
+          
+            <button class="shot__open" type="button" aria-label="Ver «Nossa Senhora Aparecida» em tamanho real"><span class="shot__zoom mono" aria-hidden="true">AMPLIAR</span></button>
+          </div>
+          <figcaption><span class="mono">FÉ</span><em>Nossa Senhora Aparecida</em></figcaption>
+        </figure>
+        <figure class="shot" data-cat="decoracao" data-cor="#B62A46" style="--cor:#B62A46">
+          <div class="shot__frame">
+            <img src="assets/img/produtos/produto-11.jpg" srcset="assets/img/produtos/produto-11-820.jpg 820w, assets/img/produtos/produto-11.jpg 1023w"
+                 sizes="(max-width: 760px) 82vw, 40vw" width="1023" height="1537"
+                 alt="Bailarina — peça impressa em 3D pela Magic 3D" loading="lazy" decoding="async">
+          
+            <button class="shot__open" type="button" aria-label="Ver «Bailarina» em tamanho real"><span class="shot__zoom mono" aria-hidden="true">AMPLIAR</span></button>
+          </div>
+          <figcaption><span class="mono">DECORAÇÃO</span><em>Bailarina</em></figcaption>
+        </figure>
+        <figure class="shot" data-cat="decoracao" data-cor="#EE0E2A" style="--cor:#EE0E2A">
+          <div class="shot__frame">
+            <img src="assets/img/produtos/produto-24.jpg" srcset="assets/img/produtos/produto-24-820.jpg 820w, assets/img/produtos/produto-24.jpg 900w"
+                 sizes="(max-width: 760px) 82vw, 40vw" width="900" height="1600"
+                 alt="Escudo Flamengo — peça impressa em 3D pela Magic 3D" loading="lazy" decoding="async">
+          
+            <button class="shot__open" type="button" aria-label="Ver «Escudo Flamengo» em tamanho real"><span class="shot__zoom mono" aria-hidden="true">AMPLIAR</span></button>
+          </div>
+          <figcaption><span class="mono">DECORAÇÃO</span><em>Escudo Flamengo</em></figcaption>
+        </figure>
+        <figure class="shot" data-cat="casa" data-cor="#2A9A2A" style="--cor:#2A9A2A">
+          <div class="shot__frame">
+            <img src="assets/img/produtos/produto-16.jpg" srcset="assets/img/produtos/produto-16-820.jpg 820w, assets/img/produtos/produto-16.jpg 900w"
+                 sizes="(max-width: 760px) 82vw, 40vw" width="900" height="1600"
+                 alt="Porta-macarrão Rotini — peça impressa em 3D pela Magic 3D" loading="lazy" decoding="async">
+          
+            <button class="shot__open" type="button" aria-label="Ver «Porta-macarrão Rotini» em tamanho real"><span class="shot__zoom mono" aria-hidden="true">AMPLIAR</span></button>
+          </div>
+          <figcaption><span class="mono">CASA</span><em>Porta-macarrão Rotini</em></figcaption>
+        </figure>
+        <figure class="shot" data-cat="casa" data-cor="#7E9AD2" style="--cor:#7E9AD2">
+          <div class="shot__frame">
+            <img src="assets/img/produtos/produto-23.jpg" srcset="assets/img/produtos/produto-23-820.jpg 820w, assets/img/produtos/produto-23.jpg 900w"
+                 sizes="(max-width: 760px) 82vw, 40vw" width="900" height="1600"
+                 alt="Copo térmico Red Bull — peça impressa em 3D pela Magic 3D" loading="lazy" decoding="async">
+          
+            <button class="shot__open" type="button" aria-label="Ver «Copo térmico Red Bull» em tamanho real"><span class="shot__zoom mono" aria-hidden="true">AMPLIAR</span></button>
+          </div>
+          <figcaption><span class="mono">CASA</span><em>Copo térmico Red Bull</em></figcaption>
+        </figure>
+        <figure class="shot" data-cat="casa" data-cor="#0E62EE" style="--cor:#0E62EE">
+          <div class="shot__frame">
+            <img src="assets/img/produtos/produto-25.jpg" srcset="assets/img/produtos/produto-25-820.jpg 820w, assets/img/produtos/produto-25.jpg 900w"
+                 sizes="(max-width: 760px) 82vw, 40vw" width="900" height="1600"
+                 alt="Organizador de hábitos — peça impressa em 3D pela Magic 3D" loading="lazy" decoding="async">
+          
+            <button class="shot__open" type="button" aria-label="Ver «Organizador de hábitos» em tamanho real"><span class="shot__zoom mono" aria-hidden="true">AMPLIAR</span></button>
+          </div>
+          <figcaption><span class="mono">CASA</span><em>Organizador de hábitos</em></figcaption>
+        </figure>
+        <figure class="shot" data-cat="colecionaveis" data-cor="#B69A0E" style="--cor:#B69A0E">
+          <div class="shot__frame">
+            <img src="assets/img/produtos/produto-03.jpg" srcset="assets/img/produtos/produto-03-820.jpg 820w, assets/img/produtos/produto-03.jpg 928w"
+                 sizes="(max-width: 760px) 82vw, 40vw" width="928" height="1152"
+                 alt="Porta-cards Pokébola — peça impressa em 3D pela Magic 3D" loading="lazy" decoding="async">
+          
+            <button class="shot__open" type="button" aria-label="Ver «Porta-cards Pokébola» em tamanho real"><span class="shot__zoom mono" aria-hidden="true">AMPLIAR</span></button>
+          </div>
+          <figcaption><span class="mono">COLECIONÁVEIS</span><em>Porta-cards Pokébola</em></figcaption>
+        </figure>
+        <figure class="shot" data-cat="colecionaveis" data-cor="#FFD20E" style="--cor:#FFD20E">
+          <div class="shot__frame">
+            <img src="assets/img/produtos/produto-04.jpg" srcset="assets/img/produtos/produto-04-820.jpg 820w, assets/img/produtos/produto-04.jpg 896w"
+                 sizes="(max-width: 760px) 82vw, 40vw" width="896" height="1195"
+                 alt="Porta-cards Magnemite — peça impressa em 3D pela Magic 3D" loading="lazy" decoding="async">
+          
+            <button class="shot__open" type="button" aria-label="Ver «Porta-cards Magnemite» em tamanho real"><span class="shot__zoom mono" aria-hidden="true">AMPLIAR</span></button>
+          </div>
+          <figcaption><span class="mono">COLECIONÁVEIS</span><em>Porta-cards Magnemite</em></figcaption>
+        </figure>
+        <figure class="shot" data-cat="colecionaveis" data-cor="#9A7E0E" style="--cor:#9A7E0E">
+          <div class="shot__frame">
+            <img src="assets/img/produtos/produto-05.jpg" srcset="assets/img/produtos/produto-05-820.jpg 820w, assets/img/produtos/produto-05.jpg 768w"
+                 sizes="(max-width: 760px) 82vw, 40vw" width="768" height="1365"
+                 alt="Porta-cards Umbreon — peça impressa em 3D pela Magic 3D" loading="lazy" decoding="async">
+          
+            <button class="shot__open" type="button" aria-label="Ver «Porta-cards Umbreon» em tamanho real"><span class="shot__zoom mono" aria-hidden="true">AMPLIAR</span></button>
+          </div>
+          <figcaption><span class="mono">COLECIONÁVEIS</span><em>Porta-cards Umbreon</em></figcaption>
+        </figure>
+        <figure class="shot" data-cat="colecionaveis" data-cor="#622A0E" style="--cor:#622A0E">
+          <div class="shot__frame">
+            <img src="assets/img/produtos/produto-10.jpg" srcset="assets/img/produtos/produto-10-820.jpg 820w, assets/img/produtos/produto-10.jpg 1023w"
+                 sizes="(max-width: 760px) 82vw, 40vw" width="1023" height="1537"
+                 alt="Katana retrátil com engrenagem giratória — peça impressa em 3D pela Magic 3D" loading="lazy" decoding="async">
+          
+            <button class="shot__open" type="button" aria-label="Ver «Katana retrátil com engrenagem giratória» em tamanho real"><span class="shot__zoom mono" aria-hidden="true">AMPLIAR</span></button>
+          </div>
+          <figcaption><span class="mono">COLECIONÁVEIS</span><em>Katana retrátil com engrenagem giratória</em></figcaption>
+        </figure>
+        <figure class="shot" data-cat="colecionaveis" data-cor="#D29A62" style="--cor:#D29A62">
+          <div class="shot__frame">
+            <img src="assets/img/produtos/produto-20.jpg" srcset="assets/img/produtos/produto-20-820.jpg 820w, assets/img/produtos/produto-20.jpg 1024w"
+                 sizes="(max-width: 760px) 82vw, 40vw" width="1024" height="1536"
+                 alt="Carrot Pop — jogo — peça impressa em 3D pela Magic 3D" loading="lazy" decoding="async">
+          
+            <button class="shot__open" type="button" aria-label="Ver «Carrot Pop — jogo» em tamanho real"><span class="shot__zoom mono" aria-hidden="true">AMPLIAR</span></button>
+          </div>
+          <figcaption><span class="mono">COLECIONÁVEIS</span><em>Carrot Pop — jogo</em></figcaption>
+        </figure>
+        <figure class="shot" data-cat="colecionaveis" data-cor="#D27E2A" style="--cor:#D27E2A">
+          <div class="shot__frame">
+            <img src="assets/img/produtos/produto-21.jpg" srcset="assets/img/produtos/produto-21-820.jpg 820w, assets/img/produtos/produto-21.jpg 900w"
+                 sizes="(max-width: 760px) 82vw, 40vw" width="900" height="1600"
+                 alt="Estátua CR7 — peça impressa em 3D pela Magic 3D" loading="lazy" decoding="async">
+          
+            <button class="shot__open" type="button" aria-label="Ver «Estátua CR7» em tamanho real"><span class="shot__zoom mono" aria-hidden="true">AMPLIAR</span></button>
+          </div>
+          <figcaption><span class="mono">COLECIONÁVEIS</span><em>Estátua CR7</em></figcaption>
+        </figure>
+        <figure class="shot" data-cat="colecionaveis" data-cor="#7E462A" style="--cor:#7E462A">
+          <div class="shot__frame">
+            <img src="assets/img/produtos/produto-22.jpg" srcset="assets/img/produtos/produto-22-820.jpg 820w, assets/img/produtos/produto-22.jpg 900w"
+                 sizes="(max-width: 760px) 82vw, 40vw" width="900" height="1600"
+                 alt="Bola articulada — peça impressa em 3D pela Magic 3D" loading="lazy" decoding="async">
+          
+            <button class="shot__open" type="button" aria-label="Ver «Bola articulada» em tamanho real"><span class="shot__zoom mono" aria-hidden="true">AMPLIAR</span></button>
+          </div>
+          <figcaption><span class="mono">COLECIONÁVEIS</span><em>Bola articulada</em></figcaption>
+        </figure>
+        <figure class="shot" data-cat="chaveiros" data-cor="#7E620E" style="--cor:#7E620E">
+          <div class="shot__frame">
+            <img src="assets/img/produtos/produto-06.jpg" srcset="assets/img/produtos/produto-06-820.jpg 820w, assets/img/produtos/produto-06.jpg 864w"
+                 sizes="(max-width: 760px) 82vw, 40vw" width="864" height="1152"
+                 alt="Chaveiros Anjos — peça impressa em 3D pela Magic 3D" loading="lazy" decoding="async">
+            <span class="shot__tag mono">PERSONALIZADO</span>
+          
+            <button class="shot__open" type="button" aria-label="Ver «Chaveiros Anjos» em tamanho real"><span class="shot__zoom mono" aria-hidden="true">AMPLIAR</span></button>
+          </div>
+          <figcaption><span class="mono">CHAVEIROS</span><em>Chaveiros Anjos</em></figcaption>
+        </figure>
+        <figure class="shot" data-cat="chaveiros" data-cor="#D20E0E" style="--cor:#D20E0E">
+          <div class="shot__frame">
+            <img src="assets/img/produtos/produto-19.jpg" srcset="assets/img/produtos/produto-19-820.jpg 820w, assets/img/produtos/produto-19.jpg 1024w"
+                 sizes="(max-width: 760px) 82vw, 40vw" width="1024" height="1536"
+                 alt="Chaveiros Rock in Rio — peça impressa em 3D pela Magic 3D" loading="lazy" decoding="async">
+            <span class="shot__tag mono">PERSONALIZADO</span>
+          
+            <button class="shot__open" type="button" aria-label="Ver «Chaveiros Rock in Rio» em tamanho real"><span class="shot__zoom mono" aria-hidden="true">AMPLIAR</span></button>
+          </div>
+          <figcaption><span class="mono">CHAVEIROS</span><em>Chaveiros Rock in Rio</em></figcaption>
+        </figure>
+        <figure class="shot" data-cat="utilitarios" data-cor="#0E62D2" style="--cor:#0E62D2">
+          <div class="shot__frame">
+            <img src="assets/img/produtos/produto-12.jpg" srcset="assets/img/produtos/produto-12-820.jpg 820w, assets/img/produtos/produto-12.jpg 1024w"
+                 sizes="(max-width: 760px) 82vw, 40vw" width="1024" height="1536"
+                 alt="Porta-lápis pneu — peça impressa em 3D pela Magic 3D" loading="lazy" decoding="async">
+          
+            <button class="shot__open" type="button" aria-label="Ver «Porta-lápis pneu» em tamanho real"><span class="shot__zoom mono" aria-hidden="true">AMPLIAR</span></button>
+          </div>
+          <figcaption><span class="mono">UTILITÁRIOS</span><em>Porta-lápis pneu</em></figcaption>
+        </figure>
+        <figure class="shot" data-cat="utilitarios" data-cor="#D2B69A" style="--cor:#D2B69A">
+          <div class="shot__frame">
+            <img src="assets/img/produtos/produto-13.jpg" srcset="assets/img/produtos/produto-13-820.jpg 820w, assets/img/produtos/produto-13.jpg 1040w"
+                 sizes="(max-width: 760px) 82vw, 40vw" width="1040" height="1387"
+                 alt="Suporte de celular articulado — peça impressa em 3D pela Magic 3D" loading="lazy" decoding="async">
+          
+            <button class="shot__open" type="button" aria-label="Ver «Suporte de celular articulado» em tamanho real"><span class="shot__zoom mono" aria-hidden="true">AMPLIAR</span></button>
+          </div>
+          <figcaption><span class="mono">UTILITÁRIOS</span><em>Suporte de celular articulado</em></figcaption>
+        </figure>
+        <figure class="shot" data-cat="outros" data-cor="#D29A2A" style="--cor:#D29A2A">
+          <div class="shot__frame">
+            <img src="assets/img/produtos/produto-07.jpg" srcset="assets/img/produtos/produto-07-820.jpg 820w, assets/img/produtos/produto-07.jpg 900w"
+                 sizes="(max-width: 760px) 82vw, 40vw" width="900" height="1600"
+                 alt="Troféu Super 8 — peça impressa em 3D pela Magic 3D" loading="lazy" decoding="async">
+          
+            <button class="shot__open" type="button" aria-label="Ver «Troféu Super 8» em tamanho real"><span class="shot__zoom mono" aria-hidden="true">AMPLIAR</span></button>
+          </div>
+          <figcaption><span class="mono">OUTROS</span><em>Troféu Super 8</em></figcaption>
+        </figure>
+        <figure class="shot" data-cat="outros" data-cor="#D2B69A" style="--cor:#D2B69A">
+          <div class="shot__frame">
+            <img src="assets/img/produtos/produto-08.jpg" srcset="assets/img/produtos/produto-08-820.jpg 820w, assets/img/produtos/produto-08.jpg 1023w"
+                 sizes="(max-width: 760px) 82vw, 40vw" width="1023" height="1537"
+                 alt="Kit Dia dos Professores — peça impressa em 3D pela Magic 3D" loading="lazy" decoding="async">
+          
+            <button class="shot__open" type="button" aria-label="Ver «Kit Dia dos Professores» em tamanho real"><span class="shot__zoom mono" aria-hidden="true">AMPLIAR</span></button>
+          </div>
+          <figcaption><span class="mono">OUTROS</span><em>Kit Dia dos Professores</em></figcaption>
+        </figure>
+        <figure class="shot" data-cat="outros" data-cor="#9A622A" style="--cor:#9A622A">
+          <div class="shot__frame">
+            <img src="assets/img/produtos/produto-09.jpg" srcset="assets/img/produtos/produto-09-820.jpg 820w, assets/img/produtos/produto-09.jpg 1024w"
+                 sizes="(max-width: 760px) 82vw, 40vw" width="1024" height="1536"
+                 alt="Caixa Prof. — clipes ABC — peça impressa em 3D pela Magic 3D" loading="lazy" decoding="async">
+          
+            <button class="shot__open" type="button" aria-label="Ver «Caixa Prof. — clipes ABC» em tamanho real"><span class="shot__zoom mono" aria-hidden="true">AMPLIAR</span></button>
+          </div>
+          <figcaption><span class="mono">OUTROS</span><em>Caixa Prof. — clipes ABC</em></figcaption>
+        </figure>
+        <figure class="shot" data-cat="outros" data-cor="#7E9AD2" style="--cor:#7E9AD2">
+          <div class="shot__frame">
+            <img src="assets/img/produtos/produto-14.jpg" srcset="assets/img/produtos/produto-14-820.jpg 820w, assets/img/produtos/produto-14.jpg 900w"
+                 sizes="(max-width: 760px) 82vw, 40vw" width="900" height="1600"
+                 alt="Porta-ampolas TG — peça impressa em 3D pela Magic 3D" loading="lazy" decoding="async">
+          
+            <button class="shot__open" type="button" aria-label="Ver «Porta-ampolas TG» em tamanho real"><span class="shot__zoom mono" aria-hidden="true">AMPLIAR</span></button>
+          </div>
+          <figcaption><span class="mono">OUTROS</span><em>Porta-ampolas TG</em></figcaption>
+        </figure>
+        <figure class="shot" data-cat="outros" data-cor="#D2B69A" style="--cor:#D2B69A">
+          <div class="shot__frame">
+            <img src="assets/img/produtos/produto-17.jpg" srcset="assets/img/produtos/produto-17-820.jpg 820w, assets/img/produtos/produto-17.jpg 900w"
+                 sizes="(max-width: 760px) 82vw, 40vw" width="900" height="1600"
+                 alt="Troféu Liga Super 8 — peça impressa em 3D pela Magic 3D" loading="lazy" decoding="async">
+          
+            <button class="shot__open" type="button" aria-label="Ver «Troféu Liga Super 8» em tamanho real"><span class="shot__zoom mono" aria-hidden="true">AMPLIAR</span></button>
+          </div>
+          <figcaption><span class="mono">OUTROS</span><em>Troféu Liga Super 8</em></figcaption>
+        </figure>
+        <figure class="shot" data-cat="personalizados" data-cor="#0E622A" style="--cor:#0E622A">
+          <div class="shot__frame">
+            <img src="assets/img/produtos/produto-01.jpg" srcset="assets/img/produtos/produto-01-820.jpg 820w, assets/img/produtos/produto-01.jpg 1040w"
+                 sizes="(max-width: 760px) 82vw, 40vw" width="1040" height="1387"
+                 alt="Porta-pincéis Palmeiras — peça impressa em 3D pela Magic 3D" loading="lazy" decoding="async">
+            <span class="shot__tag mono">PERSONALIZADO</span>
+          
+            <button class="shot__open" type="button" aria-label="Ver «Porta-pincéis Palmeiras» em tamanho real"><span class="shot__zoom mono" aria-hidden="true">AMPLIAR</span></button>
+          </div>
+          <figcaption><span class="mono">PERSONALIZADOS</span><em>Porta-pincéis Palmeiras</em></figcaption>
+        </figure>
+        <figure class="shot" data-cat="personalizados" data-cor="#EEB60E" style="--cor:#EEB60E">
+          <div class="shot__frame">
+            <img src="assets/img/produtos/produto-18.jpg" srcset="assets/img/produtos/produto-18-820.jpg 820w, assets/img/produtos/produto-18.jpg 900w"
+                 sizes="(max-width: 760px) 82vw, 40vw" width="900" height="1600"
+                 alt="Microfone personalizado — peça impressa em 3D pela Magic 3D" loading="lazy" decoding="async">
+            <span class="shot__tag mono">PERSONALIZADO</span>
+          
+            <button class="shot__open" type="button" aria-label="Ver «Microfone personalizado» em tamanho real"><span class="shot__zoom mono" aria-hidden="true">AMPLIAR</span></button>
+          </div>
+          <figcaption><span class="mono">PERSONALIZADOS</span><em>Microfone personalizado</em></figcaption>
+        </figure>
+      </div>
+      <div class="gallery__bar" aria-hidden="true"><i id="galBar"></i></div>
+    </div>
+  </section>
+
+  <!-- ══════════════ SEÇÃO 5 — POR QUE A MAGIC ══════════════ -->
+  <section class="why" id="porque">
+    <p class="eyebrow mono reveal-up">04 / POR QUE A MAGIC</p>
+    <blockquote class="why__text" id="whyText">
+      Quem opera a impressora é um <em>designer</em>. Não é só imprimir um arquivo.
+      É pensar na <em>cor</em>, no <em>acabamento</em>, na <em>proporção</em>.
+      Cada peça sai da Magic com a mesma atenção que uma marca recebe de um estúdio de branding.
+    </blockquote>
+    <footer class="why__sign">
+      <span class="mono">JOÃO VÍCTOR PEDRO ROSA</span>
+      <span class="mono">FUNDADOR · DESIGNER GRÁFICO · 12 ANOS DE ESTRADA</span>
+    </footer>
+  </section>
+
+  <!-- ══════════════ SEÇÃO 6 — PERSONALIZADOS ══════════════ -->
+  <section class="custom" id="personalizados">
+    <div class="custom__copy">
+      <p class="eyebrow mono reveal-up">05 / SOB ENCOMENDA</p>
+      <h2 class="reveal-up">Seu projeto,<br>nossa <em>impressora</em>.</h2>
+      <p class="reveal-up">Tem uma ideia que ninguém fabrica? Manda pra gente.</p>
+      <p class="reveal-up">
+        A Magic 3D produz peças sob encomenda a partir do seu briefing, desenho ou referência.
+        Da modelagem à entrega, tudo passa por um olhar de designer.
+      </p>
+
+      <ul class="custom__steps mono">
+        <li><img src="assets/img/icons3d/conversa.svg" alt="" width="34" height="34" loading="lazy"><span>01</span> BRIEFING OU REFERÊNCIA</li>
+        <li><img src="assets/img/icons3d/modelagem.svg" alt="" width="34" height="34" loading="lazy"><span>02</span> MODELAGEM E PROVA VISUAL</li>
+        <li><img src="assets/img/icons3d/bico.svg" alt="" width="34" height="34" loading="lazy"><span>03</span> IMPRESSÃO E ACABAMENTO</li>
+        <li><img src="assets/img/icons3d/entrega.svg" alt="" width="34" height="34" loading="lazy"><span>04</span> ENTREGA EM ANÁPOLIS</li>
+      </ul>
+
+      <ul class="custom__strip" aria-label="Exemplos de peças sob encomenda">
+        <li><img src="assets/img/gallery/placeholder-05.jpg" srcset="assets/img/gallery/placeholder-05-820.jpg 820w, assets/img/gallery/placeholder-05.jpg 1408w" sizes="120px" alt="Chaveiros personalizados em várias cores" width="1408" height="768" loading="lazy" decoding="async"></li>
+        <li><img src="assets/img/gallery/placeholder-08.jpg" srcset="assets/img/gallery/placeholder-08-820.jpg 820w, assets/img/gallery/placeholder-08.jpg 1408w" sizes="120px" alt="Peças articuladas e mecânicas impressas em 3D" width="1408" height="768" loading="lazy" decoding="async"></li>
+        <li><img src="assets/img/gallery/placeholder-07.jpg" srcset="assets/img/gallery/placeholder-07-820.jpg 820w, assets/img/gallery/placeholder-07.jpg 1408w" sizes="120px" alt="Case sob medida para equipamento" width="1408" height="768" loading="lazy" decoding="async"></li>
+        <li><img src="assets/img/gallery/placeholder-06.jpg" srcset="assets/img/gallery/placeholder-06-820.jpg 820w, assets/img/gallery/placeholder-06.jpg 1408w" sizes="120px" alt="Miniatura colecionável" width="1408" height="768" loading="lazy" decoding="async"></li>
+      </ul>
+
+      <div class="custom__actions">
+        <span class="ctaIcon" aria-hidden="true"><img src="assets/img/icons3d/conversa.svg" alt="" width="54" height="54" loading="lazy"></span>
+        <a class="btn btn--solid btn--pulse" data-whatsapp data-cursor="link" href="https://wa.me/5562984215576?text=Ol%C3%A1%2C%20Magic%203D%21%20Vim%20pelo%20site%20e%20gostaria%20de%20um%20or%C3%A7amento%20de%20uma%20pe%C3%A7a%20impressa%20em%203D.%20Posso%20te%20contar%20o%20que%20eu%20preciso%3F%20%F0%9F%98%8A">
+          <span>Solicite um orçamento</span>
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h12M13 6l6 6-6 6" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        </a>
+        <a class="link mono" href="https://www.instagram.com/magic3dimp" target="_blank" rel="noopener">@magic3dimp</a>
+        <a class="link mono" href="mailto:magic3dimpressao@gmail.com">magic3dimpressao@gmail.com</a>
+      </div>
+    </div>
+
+    <div class="custom__viewport">
+      <canvas id="glCustom" aria-label="Modelo 3D interativo do símbolo Magic 3D — arraste para girar"></canvas>
+      <div class="custom__viewportMeta mono">
+        <span>VIEWPORT 3D</span>
+        <span id="customHint">ARRASTE PARA GIRAR</span>
+      </div>
+      <div class="custom__variants" role="group" aria-label="Acabamento da peça">
+        <button type="button" class="variant is-on" data-variant="purple">Roxo</button>
+        <button type="button" class="variant" data-variant="yellow">Amarelo</button>
+        <button type="button" class="variant" data-variant="flat">Fina</button>
+        <button type="button" class="variant variant--reset" data-variant="reset" aria-label="Reiniciar rotação">↺</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- ══════════════ SEÇÃO 7 — ENTREGA + MARKETPLACES ══════════════ -->
+  <section class="delivery" id="entrega">
+    <div class="delivery__block">
+      <p class="eyebrow mono reveal-up">06 / ENTREGA</p>
+      <span class="sectionIcon" aria-hidden="true"><img src="assets/img/icons3d/entrega.svg" alt="" width="88" height="88" loading="lazy"></span>
+      <h2 class="reveal-up">Entrega em toda <em>Anápolis</em>.</h2>
+      <p class="reveal-up">Receba sua peça no conforto da sua casa.</p>
+      <div class="delivery__map">
+        <svg class="mapaAna" viewBox="0 0 1000 849" role="img"
+             aria-label="Mapa do município de Anápolis (GO) com a localização da Magic 3D no centro da cidade">
+          <defs>
+            <linearGradient id="mapFill" x1="0" y1="0" x2="0.55" y2="1">
+              <stop offset="0" stop-color="#2A2444"/><stop offset="1" stop-color="#1E1A33"/>
+            </linearGradient>
+            <radialGradient id="mapGlow" cx="50%" cy="50%" r="50%">
+              <stop offset="0" stop-color="#7B5CFF" stop-opacity=".5"/>
+              <stop offset="1" stop-color="#7B5CFF" stop-opacity="0"/>
+            </radialGradient>
+          </defs>
+        
+          <!-- malha municipal oficial (IBGE) -->
+          <path d="M477.0,659.6 L470.0,698.6 L443.2,849.0 L556.4,766.7 L661.0,690.6 L719.2,648.3 L740.4,632.8 L758.9,657.0 L765.4,656.1 L777.2,651.1 L797.2,647.8 L809.2,646.9 L822.1,649.3 L834.7,647.6 L840.1,643.8 L844.8,636.1 L852.5,630.5 L856.3,628.6 L869.4,623.9 L875.3,620.6 L884.1,611.9 L888.4,610.0 L912.0,605.5 L915.2,605.5 L940.9,610.5 L961.9,614.5 L976.8,612.8 L987.6,605.3 L1000.0,589.1 L997.3,573.4 L983.1,559.5 L973.2,557.4 L969.6,554.8 L968.9,550.8 L971.8,545.6 L975.4,542.8 L977.9,535.5 L982.9,517.2 L985.8,508.0 L988.3,498.9 L994.4,491.1 L996.6,483.8 L991.4,476.5 L984.2,461.7 L971.8,446.2 L969.1,442.2 L962.1,428.4 L960.3,409.6 L958.1,399.5 L958.1,395.2 L955.3,387.0 L954.4,380.0 L955.3,370.8 L952.2,360.9 L947.2,360.0 L934.1,355.8 L931.4,354.4 L927.8,350.6 L916.8,341.7 L912.3,337.2 L904.8,335.8 L894.9,339.1 L888.6,339.5 L880.0,337.9 L875.3,333.2 L869.4,329.0 L858.6,317.7 L850.7,311.1 L841.0,309.0 L833.8,304.5 L830.2,297.5 L828.8,289.3 L829.3,278.7 L828.4,265.1 L824.1,257.5 L816.0,254.0 L810.3,252.6 L800.4,248.8 L790.0,243.4 L778.5,240.2 L767.3,244.1 L758.9,251.4 L749.2,256.8 L738.8,259.2 L724.6,264.6 L707.9,265.1 L696.0,264.8 L685.2,265.5 L668.5,264.1 L655.4,253.5 L644.6,244.1 L630.4,237.6 L620.0,235.2 L610.7,224.2 L606.2,223.2 L596.3,230.5 L580.1,247.9 L573.1,253.5 L566.8,260.6 L556.2,260.8 L547.8,255.4 L537.7,251.0 L528.6,236.2 L528.9,224.9 L547.4,204.9 L551.4,190.6 L556.6,181.4 L566.8,175.1 L575.1,166.8 L586.6,158.8 L590.7,138.6 L596.3,124.1 L597.2,115.8 L596.8,107.4 L608.5,91.4 L608.5,80.8 L599.5,68.6 L591.6,61.6 L584.6,56.9 L572.2,23.0 L568.8,11.5 L566.3,10.6 L559.1,12.9 L550.5,16.7 L547.8,16.4 L543.3,12.9 L537.0,12.5 L530.4,10.8 L523.9,4.2 L517.8,3.1 L508.1,4.0 L502.9,3.8 L491.9,5.4 L487.4,4.0 L460.5,6.8 L459.0,7.3 L454.9,11.7 L445.0,17.6 L438.4,19.3 L428.1,13.2 L423.1,16.0 L415.2,33.4 L409.8,39.7 L398.3,42.8 L394.5,36.9 L391.5,36.2 L391.5,33.6 L388.6,30.5 L383.6,28.0 L378.2,31.7 L370.1,31.7 L360.6,29.8 L356.6,27.7 L354.8,24.9 L352.1,24.0 L346.0,26.8 L337.4,24.9 L333.3,20.0 L331.1,15.0 L329.3,13.2 L325.0,12.7 L317.1,9.6 L312.4,6.1 L306.7,5.4 L295.9,8.9 L293.9,10.8 L289.8,28.7 L283.3,28.4 L276.7,26.3 L262.7,28.4 L256.2,32.0 L251.2,36.0 L237.7,30.8 L230.9,23.0 L225.5,22.1 L218.1,23.0 L214.3,25.8 L211.3,29.8 L210.2,38.3 L212.0,46.5 L211.1,49.3 L207.7,51.5 L203.7,51.5 L199.8,49.8 L195.8,46.3 L192.2,44.4 L183.6,44.4 L182.2,41.4 L178.6,38.5 L174.3,37.1 L171.2,28.4 L167.6,23.0 L160.8,18.6 L153.6,17.6 L149.5,14.3 L132.8,13.2 L127.0,11.3 L120.2,12.9 L116.6,9.4 L113.7,2.8 L111.0,0.2 L108.0,0.0 L104.9,3.8 L100.8,6.3 L101.3,19.5 L91.6,20.0 L88.9,18.6 L83.2,17.2 L69.0,18.3 L68.1,24.2 L68.8,28.7 L65.0,30.5 L60.4,33.4 L50.7,34.1 L44.2,36.7 L38.8,42.1 L33.4,43.5 L26.4,42.1 L14.9,37.8 L10.6,41.4 L12.0,47.5 L11.5,52.4 L18.0,58.3 L21.4,64.4 L29.5,73.5 L36.1,85.8 L37.7,94.7 L40.6,98.7 L40.8,105.7 L41.9,109.5 L41.0,112.1 L42.4,114.4 L43.3,121.0 L47.8,121.0 L48.9,124.1 L54.6,127.1 L58.9,132.1 L62.0,133.2 L63.4,137.2 L62.9,142.9 L63.6,146.2 L61.1,152.3 L61.3,154.1 L66.3,159.8 L70.8,163.1 L74.0,164.0 L78.0,162.4 L83.0,162.8 L86.4,161.4 L86.2,179.1 L85.5,183.3 L83.7,186.6 L83.9,196.9 L88.9,203.3 L90.0,211.5 L91.8,220.2 L103.7,223.9 L108.3,223.9 L112.8,230.8 L148.8,238.0 L188.5,232.2 L286.2,286.9 L342.4,319.3 L343.5,309.0 L350.5,309.2 L381.1,311.6 L383.9,313.5 L389.3,321.2 L391.1,326.6 L391.7,336.3 L394.9,340.7 L399.0,343.3 L395.4,351.5 L382.0,365.6 L378.9,366.1 L375.7,364.9 L371.7,364.9 L369.0,362.8 L366.5,363.3 L361.8,367.7 L358.8,368.5 L354.8,373.2 L347.1,372.9 L342.8,375.3 L341.0,377.4 L340.8,383.7 L337.4,388.0 L337.6,393.1 L334.9,396.6 L337.4,403.0 L341.0,405.3 L342.4,414.3 L341.5,418.0 L336.3,422.5 L329.5,425.1 L324.3,433.8 L321.6,437.3 L317.5,438.7 L323.6,445.5 L324.8,453.5 L327.7,458.0 L332.7,456.8 L336.0,458.9 L338.7,463.6 L341.7,466.0 L349.6,466.9 L359.3,465.5 L360.6,470.2 L364.7,471.4 L365.4,477.5 L366.7,479.6 L367.2,493.5 L365.8,500.3 L364.0,503.3 L362.2,511.3 L357.0,516.5 L348.4,519.5 L342.8,517.2 L333.3,514.8 L325.7,521.7 L312.8,526.8 L309.9,525.9 L304.7,521.7 L299.3,518.1 L284.6,511.6 L272.2,508.0 L263.9,503.8 L259.8,501.2 L256.0,501.4 L254.8,499.3 L248.1,497.5 L243.6,488.5 L234.6,477.7 L225.1,475.4 L213.6,471.4 L210.9,469.5 L207.7,469.5 L204.6,474.2 L204.1,481.5 L200.9,481.7 L192.8,491.3 L191.2,500.5 L182.7,505.4 L183.8,507.8 L181.3,512.7 L179.1,510.1 L174.3,508.7 L161.3,505.9 L153.8,502.9 L150.0,503.3 L144.8,501.9 L139.4,499.3 L132.4,499.6 L125.2,497.9 L109.6,492.3 L104.0,494.2 L94.7,493.7 L92.2,492.8 L82.3,486.9 L70.6,482.7 L67.0,474.0 L64.3,445.5 L40.6,461.5 L22.1,470.0 L21.2,477.7 L23.9,485.2 L22.3,489.5 L14.4,493.2 L6.8,500.7 L0.0,516.5 L0.5,521.0 L8.8,525.9 L15.1,524.7 L20.3,520.2 L25.9,519.3 L29.3,519.8 L35.4,523.8 L36.8,529.2 L35.4,536.0 L31.6,543.5 L36.3,554.3 L53.9,573.4 L67.9,590.5 L73.1,596.1 L76.7,601.6 L84.6,615.2 L90.4,619.6 L90.2,624.1 L96.5,630.2 L103.5,632.8 L111.9,639.1 L120.9,646.4 L131.9,659.8 L136.9,662.2 L138.7,665.0 L138.5,667.8 L141.6,682.6 L143.4,685.2 L154.7,689.2 L159.2,693.0 L161.7,697.7 L162.2,700.7 L164.2,703.8 L167.3,704.5 L172.3,701.2 L175.9,703.5 L177.9,710.1 L183.1,709.4 L184.7,710.6 L189.7,705.9 L194.9,707.3 L200.3,701.4 L198.5,697.2 L201.8,693.7 L200.7,692.5 L204.1,688.7 L208.6,686.4 L214.0,687.3 L217.6,683.6 L214.9,681.9 L214.0,670.9 L214.9,668.5 L214.7,658.4 L216.3,659.6 L221.5,656.3 L220.6,651.8 L222.1,647.4 L219.7,645.0 L217.6,631.9 L212.9,631.4 L210.0,622.7 L208.8,616.1 L209.3,612.8 L211.8,613.1 L214.9,610.2 L216.7,613.5 L223.3,611.2 L227.8,604.4 L230.9,602.0 L232.1,606.0 L230.7,610.5 L233.9,613.1 L236.8,613.3 L238.8,610.2 L241.3,611.4 L244.7,609.5 L249.2,611.7 L255.3,617.8 L259.6,615.4 L263.0,614.9 L267.9,616.1 L268.8,611.0 L267.5,608.6 L275.6,607.4 L280.1,601.1 L279.4,597.6 L281.5,593.3 L284.4,593.3 L288.5,589.8 L291.8,592.9 L294.1,591.4 L300.2,593.8 L305.1,590.7 L307.2,586.3 L311.0,588.6 L314.4,592.4 L321.6,590.3 L323.6,587.2 L328.6,593.1 L327.7,602.3 L330.4,606.5 L332.7,607.9 L333.6,610.7 L338.5,616.4 L344.4,621.1 L345.3,623.4 L342.8,627.9 L343.9,630.2 L341.9,635.6 L342.1,639.9 L348.0,644.1 L359.3,650.2 L359.9,652.8 L364.2,650.7 L369.0,652.3 L371.0,652.1 L374.6,654.7 L375.3,657.0 L378.9,661.7 L377.8,668.3 L381.1,675.6 L386.1,678.6 L390.2,679.3 L391.1,675.6 L392.6,674.4 L396.9,665.2 L396.7,661.2 L398.3,659.1 L399.2,654.7 L404.8,649.5 L415.9,642.2 L419.7,642.0 L420.8,644.1 L429.6,644.8 L433.2,648.5 L438.2,648.1 L440.2,646.0 L444.3,650.0 L448.4,649.5 L452.2,653.0 L456.5,652.5 L458.1,650.9 L463.5,650.0 L470.0,650.0 L472.3,648.1 L477.0,648.3 L479.3,646.2 L477.0,659.6 Z" fill="#7B5CFF" opacity=".12" transform="translate(0,-8)"/>
+          <path d="M477.0,659.6 L470.0,698.6 L443.2,849.0 L556.4,766.7 L661.0,690.6 L719.2,648.3 L740.4,632.8 L758.9,657.0 L765.4,656.1 L777.2,651.1 L797.2,647.8 L809.2,646.9 L822.1,649.3 L834.7,647.6 L840.1,643.8 L844.8,636.1 L852.5,630.5 L856.3,628.6 L869.4,623.9 L875.3,620.6 L884.1,611.9 L888.4,610.0 L912.0,605.5 L915.2,605.5 L940.9,610.5 L961.9,614.5 L976.8,612.8 L987.6,605.3 L1000.0,589.1 L997.3,573.4 L983.1,559.5 L973.2,557.4 L969.6,554.8 L968.9,550.8 L971.8,545.6 L975.4,542.8 L977.9,535.5 L982.9,517.2 L985.8,508.0 L988.3,498.9 L994.4,491.1 L996.6,483.8 L991.4,476.5 L984.2,461.7 L971.8,446.2 L969.1,442.2 L962.1,428.4 L960.3,409.6 L958.1,399.5 L958.1,395.2 L955.3,387.0 L954.4,380.0 L955.3,370.8 L952.2,360.9 L947.2,360.0 L934.1,355.8 L931.4,354.4 L927.8,350.6 L916.8,341.7 L912.3,337.2 L904.8,335.8 L894.9,339.1 L888.6,339.5 L880.0,337.9 L875.3,333.2 L869.4,329.0 L858.6,317.7 L850.7,311.1 L841.0,309.0 L833.8,304.5 L830.2,297.5 L828.8,289.3 L829.3,278.7 L828.4,265.1 L824.1,257.5 L816.0,254.0 L810.3,252.6 L800.4,248.8 L790.0,243.4 L778.5,240.2 L767.3,244.1 L758.9,251.4 L749.2,256.8 L738.8,259.2 L724.6,264.6 L707.9,265.1 L696.0,264.8 L685.2,265.5 L668.5,264.1 L655.4,253.5 L644.6,244.1 L630.4,237.6 L620.0,235.2 L610.7,224.2 L606.2,223.2 L596.3,230.5 L580.1,247.9 L573.1,253.5 L566.8,260.6 L556.2,260.8 L547.8,255.4 L537.7,251.0 L528.6,236.2 L528.9,224.9 L547.4,204.9 L551.4,190.6 L556.6,181.4 L566.8,175.1 L575.1,166.8 L586.6,158.8 L590.7,138.6 L596.3,124.1 L597.2,115.8 L596.8,107.4 L608.5,91.4 L608.5,80.8 L599.5,68.6 L591.6,61.6 L584.6,56.9 L572.2,23.0 L568.8,11.5 L566.3,10.6 L559.1,12.9 L550.5,16.7 L547.8,16.4 L543.3,12.9 L537.0,12.5 L530.4,10.8 L523.9,4.2 L517.8,3.1 L508.1,4.0 L502.9,3.8 L491.9,5.4 L487.4,4.0 L460.5,6.8 L459.0,7.3 L454.9,11.7 L445.0,17.6 L438.4,19.3 L428.1,13.2 L423.1,16.0 L415.2,33.4 L409.8,39.7 L398.3,42.8 L394.5,36.9 L391.5,36.2 L391.5,33.6 L388.6,30.5 L383.6,28.0 L378.2,31.7 L370.1,31.7 L360.6,29.8 L356.6,27.7 L354.8,24.9 L352.1,24.0 L346.0,26.8 L337.4,24.9 L333.3,20.0 L331.1,15.0 L329.3,13.2 L325.0,12.7 L317.1,9.6 L312.4,6.1 L306.7,5.4 L295.9,8.9 L293.9,10.8 L289.8,28.7 L283.3,28.4 L276.7,26.3 L262.7,28.4 L256.2,32.0 L251.2,36.0 L237.7,30.8 L230.9,23.0 L225.5,22.1 L218.1,23.0 L214.3,25.8 L211.3,29.8 L210.2,38.3 L212.0,46.5 L211.1,49.3 L207.7,51.5 L203.7,51.5 L199.8,49.8 L195.8,46.3 L192.2,44.4 L183.6,44.4 L182.2,41.4 L178.6,38.5 L174.3,37.1 L171.2,28.4 L167.6,23.0 L160.8,18.6 L153.6,17.6 L149.5,14.3 L132.8,13.2 L127.0,11.3 L120.2,12.9 L116.6,9.4 L113.7,2.8 L111.0,0.2 L108.0,0.0 L104.9,3.8 L100.8,6.3 L101.3,19.5 L91.6,20.0 L88.9,18.6 L83.2,17.2 L69.0,18.3 L68.1,24.2 L68.8,28.7 L65.0,30.5 L60.4,33.4 L50.7,34.1 L44.2,36.7 L38.8,42.1 L33.4,43.5 L26.4,42.1 L14.9,37.8 L10.6,41.4 L12.0,47.5 L11.5,52.4 L18.0,58.3 L21.4,64.4 L29.5,73.5 L36.1,85.8 L37.7,94.7 L40.6,98.7 L40.8,105.7 L41.9,109.5 L41.0,112.1 L42.4,114.4 L43.3,121.0 L47.8,121.0 L48.9,124.1 L54.6,127.1 L58.9,132.1 L62.0,133.2 L63.4,137.2 L62.9,142.9 L63.6,146.2 L61.1,152.3 L61.3,154.1 L66.3,159.8 L70.8,163.1 L74.0,164.0 L78.0,162.4 L83.0,162.8 L86.4,161.4 L86.2,179.1 L85.5,183.3 L83.7,186.6 L83.9,196.9 L88.9,203.3 L90.0,211.5 L91.8,220.2 L103.7,223.9 L108.3,223.9 L112.8,230.8 L148.8,238.0 L188.5,232.2 L286.2,286.9 L342.4,319.3 L343.5,309.0 L350.5,309.2 L381.1,311.6 L383.9,313.5 L389.3,321.2 L391.1,326.6 L391.7,336.3 L394.9,340.7 L399.0,343.3 L395.4,351.5 L382.0,365.6 L378.9,366.1 L375.7,364.9 L371.7,364.9 L369.0,362.8 L366.5,363.3 L361.8,367.7 L358.8,368.5 L354.8,373.2 L347.1,372.9 L342.8,375.3 L341.0,377.4 L340.8,383.7 L337.4,388.0 L337.6,393.1 L334.9,396.6 L337.4,403.0 L341.0,405.3 L342.4,414.3 L341.5,418.0 L336.3,422.5 L329.5,425.1 L324.3,433.8 L321.6,437.3 L317.5,438.7 L323.6,445.5 L324.8,453.5 L327.7,458.0 L332.7,456.8 L336.0,458.9 L338.7,463.6 L341.7,466.0 L349.6,466.9 L359.3,465.5 L360.6,470.2 L364.7,471.4 L365.4,477.5 L366.7,479.6 L367.2,493.5 L365.8,500.3 L364.0,503.3 L362.2,511.3 L357.0,516.5 L348.4,519.5 L342.8,517.2 L333.3,514.8 L325.7,521.7 L312.8,526.8 L309.9,525.9 L304.7,521.7 L299.3,518.1 L284.6,511.6 L272.2,508.0 L263.9,503.8 L259.8,501.2 L256.0,501.4 L254.8,499.3 L248.1,497.5 L243.6,488.5 L234.6,477.7 L225.1,475.4 L213.6,471.4 L210.9,469.5 L207.7,469.5 L204.6,474.2 L204.1,481.5 L200.9,481.7 L192.8,491.3 L191.2,500.5 L182.7,505.4 L183.8,507.8 L181.3,512.7 L179.1,510.1 L174.3,508.7 L161.3,505.9 L153.8,502.9 L150.0,503.3 L144.8,501.9 L139.4,499.3 L132.4,499.6 L125.2,497.9 L109.6,492.3 L104.0,494.2 L94.7,493.7 L92.2,492.8 L82.3,486.9 L70.6,482.7 L67.0,474.0 L64.3,445.5 L40.6,461.5 L22.1,470.0 L21.2,477.7 L23.9,485.2 L22.3,489.5 L14.4,493.2 L6.8,500.7 L0.0,516.5 L0.5,521.0 L8.8,525.9 L15.1,524.7 L20.3,520.2 L25.9,519.3 L29.3,519.8 L35.4,523.8 L36.8,529.2 L35.4,536.0 L31.6,543.5 L36.3,554.3 L53.9,573.4 L67.9,590.5 L73.1,596.1 L76.7,601.6 L84.6,615.2 L90.4,619.6 L90.2,624.1 L96.5,630.2 L103.5,632.8 L111.9,639.1 L120.9,646.4 L131.9,659.8 L136.9,662.2 L138.7,665.0 L138.5,667.8 L141.6,682.6 L143.4,685.2 L154.7,689.2 L159.2,693.0 L161.7,697.7 L162.2,700.7 L164.2,703.8 L167.3,704.5 L172.3,701.2 L175.9,703.5 L177.9,710.1 L183.1,709.4 L184.7,710.6 L189.7,705.9 L194.9,707.3 L200.3,701.4 L198.5,697.2 L201.8,693.7 L200.7,692.5 L204.1,688.7 L208.6,686.4 L214.0,687.3 L217.6,683.6 L214.9,681.9 L214.0,670.9 L214.9,668.5 L214.7,658.4 L216.3,659.6 L221.5,656.3 L220.6,651.8 L222.1,647.4 L219.7,645.0 L217.6,631.9 L212.9,631.4 L210.0,622.7 L208.8,616.1 L209.3,612.8 L211.8,613.1 L214.9,610.2 L216.7,613.5 L223.3,611.2 L227.8,604.4 L230.9,602.0 L232.1,606.0 L230.7,610.5 L233.9,613.1 L236.8,613.3 L238.8,610.2 L241.3,611.4 L244.7,609.5 L249.2,611.7 L255.3,617.8 L259.6,615.4 L263.0,614.9 L267.9,616.1 L268.8,611.0 L267.5,608.6 L275.6,607.4 L280.1,601.1 L279.4,597.6 L281.5,593.3 L284.4,593.3 L288.5,589.8 L291.8,592.9 L294.1,591.4 L300.2,593.8 L305.1,590.7 L307.2,586.3 L311.0,588.6 L314.4,592.4 L321.6,590.3 L323.6,587.2 L328.6,593.1 L327.7,602.3 L330.4,606.5 L332.7,607.9 L333.6,610.7 L338.5,616.4 L344.4,621.1 L345.3,623.4 L342.8,627.9 L343.9,630.2 L341.9,635.6 L342.1,639.9 L348.0,644.1 L359.3,650.2 L359.9,652.8 L364.2,650.7 L369.0,652.3 L371.0,652.1 L374.6,654.7 L375.3,657.0 L378.9,661.7 L377.8,668.3 L381.1,675.6 L386.1,678.6 L390.2,679.3 L391.1,675.6 L392.6,674.4 L396.9,665.2 L396.7,661.2 L398.3,659.1 L399.2,654.7 L404.8,649.5 L415.9,642.2 L419.7,642.0 L420.8,644.1 L429.6,644.8 L433.2,648.5 L438.2,648.1 L440.2,646.0 L444.3,650.0 L448.4,649.5 L452.2,653.0 L456.5,652.5 L458.1,650.9 L463.5,650.0 L470.0,650.0 L472.3,648.1 L477.0,648.3 L479.3,646.2 L477.0,659.6 Z" fill="url(#mapFill)" stroke="#7B5CFF" stroke-opacity=".5" stroke-width="2" stroke-linejoin="round"/>
+        
+          <!-- halo da loja -->
+          <circle cx="551.4" cy="392.2" r="210" fill="url(#mapGlow)"/>
+        
+          <!-- pin -->
+          <g class="mapaAna__pin">
+            <circle class="mapaAna__ring" cx="551.4" cy="392.2" r="26" fill="none" stroke="#FFC845" stroke-opacity=".55" stroke-width="1.6"/>
+            <circle class="mapaAna__ring mapaAna__ring--b" cx="551.4" cy="392.2" r="26" fill="none" stroke="#FFC845" stroke-opacity=".4" stroke-width="1.4"/>
+            <circle class="mapaAna__dot" cx="551.4" cy="392.2" r="7.5" fill="#FFC845"/>
+            <circle cx="551.4" cy="392.2" r="15" fill="none" stroke="#FFC845" stroke-opacity=".9" stroke-width="1.2"/>
+          </g>
+          <text class="mapaAna__label" x="581.4" y="396.2" fill="#FFC845"
+                font-family="'JetBrains Mono', monospace" font-size="19" letter-spacing="2.4">MAGIC 3D</text>
+        </svg>
+      </div>
+
+      <address class="delivery__addr">
+        <span class="mono">ESTÚDIO · RETIRADA E ENTREGA</span>
+        <p>Av. Dr. Vital Brasil, 220 — Cond. Jardins do Éden II<br>Jardim das Américas, Anápolis — GO · 75070-425</p>
+      </address>
+
+      <div class="delivery__actions">
+        <a class="btn btn--solid" href="https://www.google.com/maps/search/?api=1&amp;query=Condom%C3%ADnio+Jardins+do+%C3%89den+II%2C+Av.+Dr.+Vital+Brasil%2C+220+-+Jardim+das+Americas+2A+Etapa%2C+An%C3%A1polis+-+GO%2C+75070-425"
+           target="_blank" rel="noopener" data-cursor="link">Abrir no Google Maps <span aria-hidden="true">→</span></a>
+        <a class="btn btn--ghost" data-whatsapp data-msg="Olá, Magic 3D! Quero receber uma peça em casa (Anápolis). Como funciona a entrega?" data-cursor="link" href="https://wa.me/5562984215576?text=Ol%C3%A1%2C%20Magic%203D%21%20Quero%20receber%20uma%20pe%C3%A7a%20em%20casa%20%28An%C3%A1polis%29.%20Como%20funciona%20a%20entrega%3F">Quero receber em casa</a>
+        <a class='btn btn--ghost btn--track' data-cursor='link' href='/acompanhar'>Acompanhar meu pedido <span aria-hidden="true">→</span></a>
+      </div>
+    </div>
+
+    <div class="delivery__block delivery__block--markets">
+      <p class="eyebrow mono reveal-up">07 / MARKETPLACES</p>
+      <span class="sectionIcon" aria-hidden="true"><img src="assets/img/icons3d/marketplace.svg" alt="" width="88" height="88" loading="lazy"></span>
+      <h2 class="reveal-up">Em breve nos <em>marketplaces</em>.</h2>
+      <p class="reveal-up">
+        A Magic 3D está chegando na Shopee, Mercado Livre e TikTok Shop.
+        Produtos prontos, com um clique.
+      </p>
+      <ul class="markets" id="markets">
+        <li class="market" style="--i:0"><span class="market__logo">Shopee</span><span class="badge mono">EM BREVE</span></li>
+        <li class="market" style="--i:1"><span class="market__logo">Mercado&nbsp;Livre</span><span class="badge mono">EM BREVE</span></li>
+        <li class="market" style="--i:2"><span class="market__logo">TikTok&nbsp;Shop</span><span class="badge mono">EM BREVE</span></li>
+      </ul>
+      <p class="mono markets__note">ENQUANTO ISSO, PEDIDOS DIRETO NO WHATSAPP E NO INSTAGRAM.</p>
+    </div>
+  </section>
+
+</main>
+
+<!-- ══════════════ SEÇÃO 8 — FOOTER ══════════════ -->
+<footer class="footer" id="contato">
+  <div class="footer__mark">
+    <img src="assets/img/logo-dark.svg" alt="Magic 3D — Impressão 3D"
+         width="231" height="104" loading="lazy" decoding="async">
+  </div>
+  <h2 class="sr-only">Magic 3D — Impressão 3D</h2>
+  <p class="footer__tag">Pequenas Mágicas Impressas</p>
+
+  <ul class="footer__contact mono">
+    <li><a href='/acompanhar'>Acompanhar pedido</a></li>
+    <li><a data-whatsapp href="https://wa.me/5562984215576?text=Ol%C3%A1%2C%20Magic%203D%21%20Vim%20pelo%20site%20e%20gostaria%20de%20um%20or%C3%A7amento%20de%20uma%20pe%C3%A7a%20impressa%20em%203D.%20Posso%20te%20contar%20o%20que%20eu%20preciso%3F%20%F0%9F%98%8A">WhatsApp</a></li>
+    <li><a href="https://www.instagram.com/magic3dimp" target="_blank" rel="noopener">@magic3dimp</a></li>
+    <li><a href="mailto:magic3dimpressao@gmail.com">magic3dimpressao@gmail.com</a></li>
+    <li>Anápolis · GO</li>
+    <li><a class="footer__equipe" data-app href="https://app.magic3dimpressao.com.br/login" target="_blank" rel="noopener">Área da equipe ↗</a></li>
+  </ul>
+
+  <div class="footer__base mono">
+    <span>© <span id="year">2026</span> Magic 3D. Todos os direitos reservados.</span>
+    <span>FEITO COM DESIGN — E UMA IMPRESSORA</span>
+  </div>
+  <!-- CTA flutuante (aparece após o hero) -->
+  <a class="fab" id="fab" data-whatsapp aria-label="Falar no WhatsApp" href="https://wa.me/5562984215576?text=Ol%C3%A1%2C%20Magic%203D%21%20Vim%20pelo%20site%20e%20gostaria%20de%20um%20or%C3%A7amento%20de%20uma%20pe%C3%A7a%20impressa%20em%203D.%20Posso%20te%20contar%20o%20que%20eu%20preciso%3F%20%F0%9F%98%8A">
+    <svg viewBox="0 0 24 24" aria-hidden="true">
+      <path d="M12 3a9 9 0 00-7.7 13.6L3 21l4.5-1.2A9 9 0 1012 3z" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/>
+      <path d="M8.8 9.2c0 3 2.2 5.2 5.2 5.2h1.2l-.6-1.6-1.6-.5-1-1-.5-1.6-1.6-.6z" fill="currentColor"/>
+    </svg>
+    <span class="mono">ORÇAMENTO</span>
+  </a>
+</footer>
+
+<!-- ══════════════ LIGHTBOX DA GALERIA ══════════════ -->
+<div class="lb" id="lb" role="dialog" aria-modal="true" aria-label="Peça em tamanho real" hidden>
+  <div class="lb__stage" id="lbStage">
+    <img class="lb__img" id="lbImg" src="" alt="" decoding="async">
+    <button class="lb__nav lb__nav--prev" id="lbPrev" type="button" aria-label="Peça anterior">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+    </button>
+    <button class="lb__nav lb__nav--next" id="lbNext" type="button" aria-label="Próxima peça">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+    </button>
+  </div>
+  <div class="lb__bar">
+    <p class="lb__cap"><span class="mono" id="lbCat"></span><em id="lbNome"></em></p>
+    <p class="lb__pos mono" id="lbPos"></p>
+    <a class="btn btn--solid lb__cta" data-whatsapp data-msg="" href="https://wa.me/5562984215576?text=Ol%C3%A1%2C%20Magic%203D%21%20Vim%20pelo%20site%20e%20gostaria%20de%20um%20or%C3%A7amento%20de%20uma%20pe%C3%A7a%20impressa%20em%203D.%20Posso%20te%20contar%20o%20que%20eu%20preciso%3F%20%F0%9F%98%8A">Quero uma peça assim <span aria-hidden="true">→</span></a>
+    <button class="lb__close" id="lbClose" type="button" aria-label="Fechar (Esc)">✕ FECHAR</button>
+  </div>
+</div>
+
+<!-- ══════════════ SÍMBOLOS SVG REUTILIZÁVEIS ══════════════ -->
+<svg class="defs" aria-hidden="true" focusable="false">
+  <defs>
+    <!-- símbolo (paths gerados a partir dos PNGs originais da Magic 3D) -->
+    <path id="spark-symbol" fill="currentColor" fill-rule="evenodd" d="M -0.7729 -0.5555 L -0.7837 -0.5423 L -0.7975 -0.5101 L -0.8158 -0.4322 L -0.8567 -0.3009 L -0.8703 -0.2348 L -0.8703 -0.1823 L -0.8635 -0.1571 L -0.8494 -0.1336 L -0.8321 -0.1163 L -0.7950 -0.0954 L -0.7653 -0.0863 L -0.7082 -0.0840 L -0.7061 -0.0818 L -0.6378 -0.0818 L -0.6356 -0.0795 L 0.0513 -0.0795 L 0.0535 -0.0818 L 0.0901 -0.0818 L 0.0961 -0.0736 L 0.0962 -0.0662 L 0.1098 -0.0279 L 0.1097 -0.0226 L 0.1043 -0.0172 L 0.0619 0.0083 L -0.1981 0.1830 L -0.2064 0.1857 L -0.4543 0.3494 L -0.4596 0.3557 L -0.5226 0.3973 L -0.5933 0.4520 L -0.6129 0.4716 L -0.6223 0.4856 L -0.6338 0.5110 L -0.6406 0.5361 L -0.6406 0.5568 L -0.6429 0.5590 L -0.6406 0.5865 L -0.6360 0.6025 L -0.6198 0.6305 L -0.5706 0.6774 L -0.5663 0.6782 L -0.5341 0.7093 L -0.5300 0.7101 L -0.4818 0.7548 L -0.4617 0.7693 L -0.4455 0.7866 L -0.4412 0.7875 L -0.3955 0.8343 L -0.3611 0.8595 L -0.3310 0.8711 L -0.3170 0.8711 L -0.3149 0.8734 L -0.2805 0.8688 L -0.2596 0.8596 L -0.2228 0.8319 L -0.1849 0.7872 L -0.1439 0.7234 L -0.1412 0.7152 L -0.1326 0.7052 L -0.1298 0.6970 L -0.1053 0.6620 L -0.1026 0.6538 L -0.0416 0.5620 L -0.0275 0.5355 L 0.0493 0.4188 L 0.0635 0.3922 L 0.0766 0.3755 L 0.0908 0.3490 L 0.1039 0.3323 L 0.1635 0.2330 L 0.1722 0.2231 L 0.1817 0.2036 L 0.2177 0.1480 L 0.2249 0.1307 L 0.2312 0.1275 L 0.2663 0.1486 L 0.2668 0.1656 L 0.2645 0.1677 L 0.2622 0.2203 L 0.2600 0.2223 L 0.2577 0.2635 L 0.2554 0.2655 L 0.2395 0.4182 L 0.2372 0.4202 L 0.2372 0.4386 L 0.2349 0.4406 L 0.2031 0.7116 L 0.1986 0.7295 L 0.1894 0.8253 L 0.1872 0.8273 L 0.1849 0.9070 L 0.1895 0.9299 L 0.1965 0.9464 L 0.2098 0.9596 L 0.2262 0.9666 L 0.2539 0.9666 L 0.2881 0.9575 L 0.3419 0.9326 L 0.4086 0.9075 L 0.4409 0.8914 L 0.4639 0.8753 L 0.4838 0.8530 L 0.4976 0.8208 L 0.5021 0.7979 L 0.5021 0.7523 L 0.4999 0.7502 L 0.4976 0.7067 L 0.4817 0.6115 L 0.4817 0.5975 L 0.4590 0.4728 L 0.4476 0.3906 L 0.4294 0.3041 L 0.3929 0.1789 L 0.3565 0.0902 L 0.3131 0.0102 L 0.2813 -0.0377 L 0.2425 -0.0878 L 0.2296 -0.0996 L 0.2288 -0.1037 L 0.1342 -0.1984 L 0.1300 -0.1992 L 0.1159 -0.2144 L 0.1118 -0.2151 L 0.1023 -0.2258 L 0.0544 -0.2623 L -0.0459 -0.3238 L -0.1577 -0.3785 L -0.3699 -0.4673 L -0.5261 -0.5377 L -0.6308 -0.5786 L -0.6650 -0.5855 L -0.7016 -0.5855 L -0.7381 -0.5764  Z M 0.2166 -0.8809 L 0.2054 -0.8603 L 0.2054 -0.8145 L 0.2167 -0.7511 L 0.2167 -0.7349 L 0.2213 -0.7170 L 0.2213 -0.7008 L 0.2235 -0.6988 L 0.2372 -0.5893 L 0.2531 -0.5097 L 0.2850 -0.4050 L 0.3078 -0.3481 L 0.3397 -0.2796 L 0.3439 -0.2763 L 0.3579 -0.2455 L 0.3621 -0.2422 L 0.3807 -0.2067 L 0.4195 -0.1497 L 0.4279 -0.1423 L 0.4469 -0.1154 L 0.4642 -0.0992 L 0.4651 -0.0949 L 0.4983 -0.0617 L 0.5025 -0.0609 L 0.5165 -0.0458 L 0.5207 -0.0450 L 0.5302 -0.0344 L 0.5577 -0.0138 L 0.6192 0.0250 L 0.6764 0.0524 L 0.7834 0.0933 L 0.8155 0.0956 L 0.8206 0.0932 L 0.8296 0.0794 L 0.8319 0.0655 L 0.8274 -0.0097 L 0.8251 -0.0116 L 0.8251 -0.0278 L 0.8137 -0.1007 L 0.8022 -0.1284 L 0.7937 -0.1370 L 0.7792 -0.1443 L 0.7541 -0.1488 L 0.5378 -0.1557 L 0.5229 -0.1611 L 0.5136 -0.1889 L 0.5139 -0.1970 L 0.5393 -0.2201 L 0.6867 -0.3232 L 0.7064 -0.3406 L 0.7158 -0.3547 L 0.7182 -0.3780 L 0.7136 -0.3942 L 0.6930 -0.4354 L 0.6888 -0.4387 L 0.6543 -0.5014 L 0.6314 -0.5358 L 0.6116 -0.5556 L 0.6039 -0.5582 L 0.5873 -0.5557 L 0.5720 -0.5427 L 0.5712 -0.5385 L 0.5559 -0.5221 L 0.5103 -0.4538 L 0.5076 -0.4455 L 0.4278 -0.3292 L 0.4214 -0.3286 L 0.3976 -0.3459 L 0.3975 -0.3553 L 0.3998 -0.3574 L 0.4044 -0.4327 L 0.4066 -0.4347 L 0.4112 -0.5009 L 0.4134 -0.5030 L 0.4248 -0.6260 L 0.4294 -0.6485 L 0.4294 -0.6692 L 0.4316 -0.6712 L 0.4316 -0.6919 L 0.4339 -0.6940 L 0.4339 -0.7215 L 0.4270 -0.7512 L 0.4154 -0.7722 L 0.4001 -0.7875 L 0.2771 -0.8696 L 0.2540 -0.8811 L 0.2357 -0.8857  Z M -0.3682 -0.9262 L -0.3833 -0.9110 L -0.3882 -0.9013 L -0.3882 -0.8759 L -0.3789 -0.8526 L -0.3583 -0.8228 L -0.2886 -0.7520 L -0.2877 -0.7476 L -0.2158 -0.6724 L -0.2149 -0.6680 L -0.1431 -0.5928 L -0.1421 -0.5884 L -0.0703 -0.5132 L -0.0693 -0.5088 L -0.0408 -0.4837 L -0.0398 -0.4793 L 0.0230 -0.4130 L 0.0239 -0.4088 L 0.0662 -0.3654 L 0.0671 -0.3610 L 0.1048 -0.3234 L 0.1261 -0.3115 L 0.1493 -0.3115 L 0.1794 -0.3276 L 0.2151 -0.3564 L 0.2270 -0.3779 L 0.2270 -0.4009 L 0.2178 -0.4283 L 0.1745 -0.5105 L 0.1703 -0.5138 L 0.1131 -0.6196 L 0.1089 -0.6230 L 0.0994 -0.6446 L 0.0952 -0.6480 L -0.0302 -0.8881 L -0.0554 -0.9269 L -0.0795 -0.9511 L -0.1031 -0.9652 L -0.1259 -0.9721 L -0.1717 -0.9721 L -0.3083 -0.9493 L -0.3402 -0.9402  Z M 0.5081 0.0331 L 0.4984 0.0380 L 0.4832 0.0532 L 0.4780 0.0640 L 0.4511 0.0990 L 0.4442 0.1200 L 0.4465 0.1499 L 0.4807 0.2185 L 0.4849 0.2217 L 0.4944 0.2435 L 0.4985 0.2468 L 0.5421 0.3299 L 0.5463 0.3332 L 0.5990 0.4368 L 0.6031 0.4401 L 0.6126 0.4618 L 0.6168 0.4651 L 0.6240 0.4823 L 0.6282 0.4855 L 0.6627 0.5483 L 0.6895 0.5820 L 0.6948 0.5846 L 0.7111 0.5845 L 0.7208 0.5797 L 0.7360 0.5645 L 0.7500 0.5389 L 0.7932 0.4159 L 0.8001 0.3817 L 0.8001 0.3611 L 0.7932 0.3358 L 0.7678 0.2988 L 0.7414 0.2735 L 0.7405 0.2692 L 0.7187 0.2485 L 0.7178 0.2443 L 0.6982 0.2257 L 0.6973 0.2214 L 0.5845 0.1006 L 0.5837 0.0964 L 0.5685 0.0824 L 0.5539 0.0621 L 0.5251 0.0356  Z"/>
+    <!-- pathLength=1 permite animar o "desenho" do símbolo via stroke-dashoffset -->
+    <path id="spark-outline" fill="none" stroke="currentColor" stroke-width="0.016" stroke-linejoin="round" stroke-linecap="round" pathLength="1" d="M -0.7729 -0.5555 L -0.7837 -0.5423 L -0.7975 -0.5101 L -0.8158 -0.4322 L -0.8567 -0.3009 L -0.8703 -0.2348 L -0.8703 -0.1823 L -0.8635 -0.1571 L -0.8494 -0.1336 L -0.8321 -0.1163 L -0.7950 -0.0954 L -0.7653 -0.0863 L -0.7082 -0.0840 L -0.7061 -0.0818 L -0.6378 -0.0818 L -0.6356 -0.0795 L 0.0513 -0.0795 L 0.0535 -0.0818 L 0.0901 -0.0818 L 0.0961 -0.0736 L 0.0962 -0.0662 L 0.1098 -0.0279 L 0.1097 -0.0226 L 0.1043 -0.0172 L 0.0619 0.0083 L -0.1981 0.1830 L -0.2064 0.1857 L -0.4543 0.3494 L -0.4596 0.3557 L -0.5226 0.3973 L -0.5933 0.4520 L -0.6129 0.4716 L -0.6223 0.4856 L -0.6338 0.5110 L -0.6406 0.5361 L -0.6406 0.5568 L -0.6429 0.5590 L -0.6406 0.5865 L -0.6360 0.6025 L -0.6198 0.6305 L -0.5706 0.6774 L -0.5663 0.6782 L -0.5341 0.7093 L -0.5300 0.7101 L -0.4818 0.7548 L -0.4617 0.7693 L -0.4455 0.7866 L -0.4412 0.7875 L -0.3955 0.8343 L -0.3611 0.8595 L -0.3310 0.8711 L -0.3170 0.8711 L -0.3149 0.8734 L -0.2805 0.8688 L -0.2596 0.8596 L -0.2228 0.8319 L -0.1849 0.7872 L -0.1439 0.7234 L -0.1412 0.7152 L -0.1326 0.7052 L -0.1298 0.6970 L -0.1053 0.6620 L -0.1026 0.6538 L -0.0416 0.5620 L -0.0275 0.5355 L 0.0493 0.4188 L 0.0635 0.3922 L 0.0766 0.3755 L 0.0908 0.3490 L 0.1039 0.3323 L 0.1635 0.2330 L 0.1722 0.2231 L 0.1817 0.2036 L 0.2177 0.1480 L 0.2249 0.1307 L 0.2312 0.1275 L 0.2663 0.1486 L 0.2668 0.1656 L 0.2645 0.1677 L 0.2622 0.2203 L 0.2600 0.2223 L 0.2577 0.2635 L 0.2554 0.2655 L 0.2395 0.4182 L 0.2372 0.4202 L 0.2372 0.4386 L 0.2349 0.4406 L 0.2031 0.7116 L 0.1986 0.7295 L 0.1894 0.8253 L 0.1872 0.8273 L 0.1849 0.9070 L 0.1895 0.9299 L 0.1965 0.9464 L 0.2098 0.9596 L 0.2262 0.9666 L 0.2539 0.9666 L 0.2881 0.9575 L 0.3419 0.9326 L 0.4086 0.9075 L 0.4409 0.8914 L 0.4639 0.8753 L 0.4838 0.8530 L 0.4976 0.8208 L 0.5021 0.7979 L 0.5021 0.7523 L 0.4999 0.7502 L 0.4976 0.7067 L 0.4817 0.6115 L 0.4817 0.5975 L 0.4590 0.4728 L 0.4476 0.3906 L 0.4294 0.3041 L 0.3929 0.1789 L 0.3565 0.0902 L 0.3131 0.0102 L 0.2813 -0.0377 L 0.2425 -0.0878 L 0.2296 -0.0996 L 0.2288 -0.1037 L 0.1342 -0.1984 L 0.1300 -0.1992 L 0.1159 -0.2144 L 0.1118 -0.2151 L 0.1023 -0.2258 L 0.0544 -0.2623 L -0.0459 -0.3238 L -0.1577 -0.3785 L -0.3699 -0.4673 L -0.5261 -0.5377 L -0.6308 -0.5786 L -0.6650 -0.5855 L -0.7016 -0.5855 L -0.7381 -0.5764  Z M 0.2166 -0.8809 L 0.2054 -0.8603 L 0.2054 -0.8145 L 0.2167 -0.7511 L 0.2167 -0.7349 L 0.2213 -0.7170 L 0.2213 -0.7008 L 0.2235 -0.6988 L 0.2372 -0.5893 L 0.2531 -0.5097 L 0.2850 -0.4050 L 0.3078 -0.3481 L 0.3397 -0.2796 L 0.3439 -0.2763 L 0.3579 -0.2455 L 0.3621 -0.2422 L 0.3807 -0.2067 L 0.4195 -0.1497 L 0.4279 -0.1423 L 0.4469 -0.1154 L 0.4642 -0.0992 L 0.4651 -0.0949 L 0.4983 -0.0617 L 0.5025 -0.0609 L 0.5165 -0.0458 L 0.5207 -0.0450 L 0.5302 -0.0344 L 0.5577 -0.0138 L 0.6192 0.0250 L 0.6764 0.0524 L 0.7834 0.0933 L 0.8155 0.0956 L 0.8206 0.0932 L 0.8296 0.0794 L 0.8319 0.0655 L 0.8274 -0.0097 L 0.8251 -0.0116 L 0.8251 -0.0278 L 0.8137 -0.1007 L 0.8022 -0.1284 L 0.7937 -0.1370 L 0.7792 -0.1443 L 0.7541 -0.1488 L 0.5378 -0.1557 L 0.5229 -0.1611 L 0.5136 -0.1889 L 0.5139 -0.1970 L 0.5393 -0.2201 L 0.6867 -0.3232 L 0.7064 -0.3406 L 0.7158 -0.3547 L 0.7182 -0.3780 L 0.7136 -0.3942 L 0.6930 -0.4354 L 0.6888 -0.4387 L 0.6543 -0.5014 L 0.6314 -0.5358 L 0.6116 -0.5556 L 0.6039 -0.5582 L 0.5873 -0.5557 L 0.5720 -0.5427 L 0.5712 -0.5385 L 0.5559 -0.5221 L 0.5103 -0.4538 L 0.5076 -0.4455 L 0.4278 -0.3292 L 0.4214 -0.3286 L 0.3976 -0.3459 L 0.3975 -0.3553 L 0.3998 -0.3574 L 0.4044 -0.4327 L 0.4066 -0.4347 L 0.4112 -0.5009 L 0.4134 -0.5030 L 0.4248 -0.6260 L 0.4294 -0.6485 L 0.4294 -0.6692 L 0.4316 -0.6712 L 0.4316 -0.6919 L 0.4339 -0.6940 L 0.4339 -0.7215 L 0.4270 -0.7512 L 0.4154 -0.7722 L 0.4001 -0.7875 L 0.2771 -0.8696 L 0.2540 -0.8811 L 0.2357 -0.8857  Z M -0.3682 -0.9262 L -0.3833 -0.9110 L -0.3882 -0.9013 L -0.3882 -0.8759 L -0.3789 -0.8526 L -0.3583 -0.8228 L -0.2886 -0.7520 L -0.2877 -0.7476 L -0.2158 -0.6724 L -0.2149 -0.6680 L -0.1431 -0.5928 L -0.1421 -0.5884 L -0.0703 -0.5132 L -0.0693 -0.5088 L -0.0408 -0.4837 L -0.0398 -0.4793 L 0.0230 -0.4130 L 0.0239 -0.4088 L 0.0662 -0.3654 L 0.0671 -0.3610 L 0.1048 -0.3234 L 0.1261 -0.3115 L 0.1493 -0.3115 L 0.1794 -0.3276 L 0.2151 -0.3564 L 0.2270 -0.3779 L 0.2270 -0.4009 L 0.2178 -0.4283 L 0.1745 -0.5105 L 0.1703 -0.5138 L 0.1131 -0.6196 L 0.1089 -0.6230 L 0.0994 -0.6446 L 0.0952 -0.6480 L -0.0302 -0.8881 L -0.0554 -0.9269 L -0.0795 -0.9511 L -0.1031 -0.9652 L -0.1259 -0.9721 L -0.1717 -0.9721 L -0.3083 -0.9493 L -0.3402 -0.9402  Z M 0.5081 0.0331 L 0.4984 0.0380 L 0.4832 0.0532 L 0.4780 0.0640 L 0.4511 0.0990 L 0.4442 0.1200 L 0.4465 0.1499 L 0.4807 0.2185 L 0.4849 0.2217 L 0.4944 0.2435 L 0.4985 0.2468 L 0.5421 0.3299 L 0.5463 0.3332 L 0.5990 0.4368 L 0.6031 0.4401 L 0.6126 0.4618 L 0.6168 0.4651 L 0.6240 0.4823 L 0.6282 0.4855 L 0.6627 0.5483 L 0.6895 0.5820 L 0.6948 0.5846 L 0.7111 0.5845 L 0.7208 0.5797 L 0.7360 0.5645 L 0.7500 0.5389 L 0.7932 0.4159 L 0.8001 0.3817 L 0.8001 0.3611 L 0.7932 0.3358 L 0.7678 0.2988 L 0.7414 0.2735 L 0.7405 0.2692 L 0.7187 0.2485 L 0.7178 0.2443 L 0.6982 0.2257 L 0.6973 0.2214 L 0.5845 0.1006 L 0.5837 0.0964 L 0.5685 0.0824 L 0.5539 0.0621 L 0.5251 0.0356  Z"/>
+    <path class="petal petal--0" fill="currentColor" fill-rule="evenodd" d="M -0.7729 -0.5555 L -0.7837 -0.5423 L -0.7975 -0.5101 L -0.8158 -0.4322 L -0.8567 -0.3009 L -0.8703 -0.2348 L -0.8703 -0.1823 L -0.8635 -0.1571 L -0.8494 -0.1336 L -0.8321 -0.1163 L -0.7950 -0.0954 L -0.7653 -0.0863 L -0.7082 -0.0840 L -0.7061 -0.0818 L -0.6378 -0.0818 L -0.6356 -0.0795 L 0.0513 -0.0795 L 0.0535 -0.0818 L 0.0901 -0.0818 L 0.0961 -0.0736 L 0.0962 -0.0662 L 0.1098 -0.0279 L 0.1097 -0.0226 L 0.1043 -0.0172 L 0.0619 0.0083 L -0.1981 0.1830 L -0.2064 0.1857 L -0.4543 0.3494 L -0.4596 0.3557 L -0.5226 0.3973 L -0.5933 0.4520 L -0.6129 0.4716 L -0.6223 0.4856 L -0.6338 0.5110 L -0.6406 0.5361 L -0.6406 0.5568 L -0.6429 0.5590 L -0.6406 0.5865 L -0.6360 0.6025 L -0.6198 0.6305 L -0.5706 0.6774 L -0.5663 0.6782 L -0.5341 0.7093 L -0.5300 0.7101 L -0.4818 0.7548 L -0.4617 0.7693 L -0.4455 0.7866 L -0.4412 0.7875 L -0.3955 0.8343 L -0.3611 0.8595 L -0.3310 0.8711 L -0.3170 0.8711 L -0.3149 0.8734 L -0.2805 0.8688 L -0.2596 0.8596 L -0.2228 0.8319 L -0.1849 0.7872 L -0.1439 0.7234 L -0.1412 0.7152 L -0.1326 0.7052 L -0.1298 0.6970 L -0.1053 0.6620 L -0.1026 0.6538 L -0.0416 0.5620 L -0.0275 0.5355 L 0.0493 0.4188 L 0.0635 0.3922 L 0.0766 0.3755 L 0.0908 0.3490 L 0.1039 0.3323 L 0.1635 0.2330 L 0.1722 0.2231 L 0.1817 0.2036 L 0.2177 0.1480 L 0.2249 0.1307 L 0.2312 0.1275 L 0.2663 0.1486 L 0.2668 0.1656 L 0.2645 0.1677 L 0.2622 0.2203 L 0.2600 0.2223 L 0.2577 0.2635 L 0.2554 0.2655 L 0.2395 0.4182 L 0.2372 0.4202 L 0.2372 0.4386 L 0.2349 0.4406 L 0.2031 0.7116 L 0.1986 0.7295 L 0.1894 0.8253 L 0.1872 0.8273 L 0.1849 0.9070 L 0.1895 0.9299 L 0.1965 0.9464 L 0.2098 0.9596 L 0.2262 0.9666 L 0.2539 0.9666 L 0.2881 0.9575 L 0.3419 0.9326 L 0.4086 0.9075 L 0.4409 0.8914 L 0.4639 0.8753 L 0.4838 0.8530 L 0.4976 0.8208 L 0.5021 0.7979 L 0.5021 0.7523 L 0.4999 0.7502 L 0.4976 0.7067 L 0.4817 0.6115 L 0.4817 0.5975 L 0.4590 0.4728 L 0.4476 0.3906 L 0.4294 0.3041 L 0.3929 0.1789 L 0.3565 0.0902 L 0.3131 0.0102 L 0.2813 -0.0377 L 0.2425 -0.0878 L 0.2296 -0.0996 L 0.2288 -0.1037 L 0.1342 -0.1984 L 0.1300 -0.1992 L 0.1159 -0.2144 L 0.1118 -0.2151 L 0.1023 -0.2258 L 0.0544 -0.2623 L -0.0459 -0.3238 L -0.1577 -0.3785 L -0.3699 -0.4673 L -0.5261 -0.5377 L -0.6308 -0.5786 L -0.6650 -0.5855 L -0.7016 -0.5855 L -0.7381 -0.5764  Z"/>
+    <path class="petal petal--1" fill="currentColor" fill-rule="evenodd" d="M 0.2166 -0.8809 L 0.2054 -0.8603 L 0.2054 -0.8145 L 0.2167 -0.7511 L 0.2167 -0.7349 L 0.2213 -0.7170 L 0.2213 -0.7008 L 0.2235 -0.6988 L 0.2372 -0.5893 L 0.2531 -0.5097 L 0.2850 -0.4050 L 0.3078 -0.3481 L 0.3397 -0.2796 L 0.3439 -0.2763 L 0.3579 -0.2455 L 0.3621 -0.2422 L 0.3807 -0.2067 L 0.4195 -0.1497 L 0.4279 -0.1423 L 0.4469 -0.1154 L 0.4642 -0.0992 L 0.4651 -0.0949 L 0.4983 -0.0617 L 0.5025 -0.0609 L 0.5165 -0.0458 L 0.5207 -0.0450 L 0.5302 -0.0344 L 0.5577 -0.0138 L 0.6192 0.0250 L 0.6764 0.0524 L 0.7834 0.0933 L 0.8155 0.0956 L 0.8206 0.0932 L 0.8296 0.0794 L 0.8319 0.0655 L 0.8274 -0.0097 L 0.8251 -0.0116 L 0.8251 -0.0278 L 0.8137 -0.1007 L 0.8022 -0.1284 L 0.7937 -0.1370 L 0.7792 -0.1443 L 0.7541 -0.1488 L 0.5378 -0.1557 L 0.5229 -0.1611 L 0.5136 -0.1889 L 0.5139 -0.1970 L 0.5393 -0.2201 L 0.6867 -0.3232 L 0.7064 -0.3406 L 0.7158 -0.3547 L 0.7182 -0.3780 L 0.7136 -0.3942 L 0.6930 -0.4354 L 0.6888 -0.4387 L 0.6543 -0.5014 L 0.6314 -0.5358 L 0.6116 -0.5556 L 0.6039 -0.5582 L 0.5873 -0.5557 L 0.5720 -0.5427 L 0.5712 -0.5385 L 0.5559 -0.5221 L 0.5103 -0.4538 L 0.5076 -0.4455 L 0.4278 -0.3292 L 0.4214 -0.3286 L 0.3976 -0.3459 L 0.3975 -0.3553 L 0.3998 -0.3574 L 0.4044 -0.4327 L 0.4066 -0.4347 L 0.4112 -0.5009 L 0.4134 -0.5030 L 0.4248 -0.6260 L 0.4294 -0.6485 L 0.4294 -0.6692 L 0.4316 -0.6712 L 0.4316 -0.6919 L 0.4339 -0.6940 L 0.4339 -0.7215 L 0.4270 -0.7512 L 0.4154 -0.7722 L 0.4001 -0.7875 L 0.2771 -0.8696 L 0.2540 -0.8811 L 0.2357 -0.8857  Z"/>
+    <path class="petal petal--2" fill="currentColor" fill-rule="evenodd" d="M -0.3682 -0.9262 L -0.3833 -0.9110 L -0.3882 -0.9013 L -0.3882 -0.8759 L -0.3789 -0.8526 L -0.3583 -0.8228 L -0.2886 -0.7520 L -0.2877 -0.7476 L -0.2158 -0.6724 L -0.2149 -0.6680 L -0.1431 -0.5928 L -0.1421 -0.5884 L -0.0703 -0.5132 L -0.0693 -0.5088 L -0.0408 -0.4837 L -0.0398 -0.4793 L 0.0230 -0.4130 L 0.0239 -0.4088 L 0.0662 -0.3654 L 0.0671 -0.3610 L 0.1048 -0.3234 L 0.1261 -0.3115 L 0.1493 -0.3115 L 0.1794 -0.3276 L 0.2151 -0.3564 L 0.2270 -0.3779 L 0.2270 -0.4009 L 0.2178 -0.4283 L 0.1745 -0.5105 L 0.1703 -0.5138 L 0.1131 -0.6196 L 0.1089 -0.6230 L 0.0994 -0.6446 L 0.0952 -0.6480 L -0.0302 -0.8881 L -0.0554 -0.9269 L -0.0795 -0.9511 L -0.1031 -0.9652 L -0.1259 -0.9721 L -0.1717 -0.9721 L -0.3083 -0.9493 L -0.3402 -0.9402  Z"/>
+    <path class="petal petal--3" fill="currentColor" fill-rule="evenodd" d="M 0.5081 0.0331 L 0.4984 0.0380 L 0.4832 0.0532 L 0.4780 0.0640 L 0.4511 0.0990 L 0.4442 0.1200 L 0.4465 0.1499 L 0.4807 0.2185 L 0.4849 0.2217 L 0.4944 0.2435 L 0.4985 0.2468 L 0.5421 0.3299 L 0.5463 0.3332 L 0.5990 0.4368 L 0.6031 0.4401 L 0.6126 0.4618 L 0.6168 0.4651 L 0.6240 0.4823 L 0.6282 0.4855 L 0.6627 0.5483 L 0.6895 0.5820 L 0.6948 0.5846 L 0.7111 0.5845 L 0.7208 0.5797 L 0.7360 0.5645 L 0.7500 0.5389 L 0.7932 0.4159 L 0.8001 0.3817 L 0.8001 0.3611 L 0.7932 0.3358 L 0.7678 0.2988 L 0.7414 0.2735 L 0.7405 0.2692 L 0.7187 0.2485 L 0.7178 0.2443 L 0.6982 0.2257 L 0.6973 0.2214 L 0.5845 0.1006 L 0.5837 0.0964 L 0.5685 0.0824 L 0.5539 0.0621 L 0.5251 0.0356  Z"/>
+  </defs>
+</svg>
+
+<script src="vendor/gsap.min.js" defer></script>
+<script src="vendor/ScrollTrigger.min.js" defer></script>
+<script src="vendor/lenis.min.js" defer></script>
+<script src="assets/js/config.js" defer></script>
+<script src="assets/js/motion.js" defer></script>
+<script src="assets/js/spark-defs.js" defer></script>
+<script type="module">
+  /* A cena 3D (three.js + GLB) entra DEPOIS da primeira tela: em 4G ruim
+     o hero não fica esperando 830 KB de biblioteca + modelo. */
+  var carrega3D = function () { import('./assets/js/main.js').catch(function () {}); };
+  var quando = function () {
+    if (window.requestIdleCallback) requestIdleCallback(carrega3D, { timeout: 1200 });
+    else setTimeout(carrega3D, 300);
+  };
+  if (document.readyState === 'complete') quando();
+  else document.addEventListener('magic:ready', quando, { once: true });
+</script>
+</body>
+</html>
