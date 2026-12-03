@@ -18,8 +18,8 @@ const hasST = hasGSAP && typeof window.ScrollTrigger !== 'undefined';
 const HUD = [
   { state: 'SKETCH', meta: 'VETOR — TRAÇO 0.8MM' },
   { state: 'MODELAGEM', meta: 'MESH — GRADE 18×18' },
-  { state: 'FATIAMENTO', meta: 'SLICER — CAMADA 0.12MM' },
-  { state: 'IMPRESSÃO', meta: 'EXTRUSOR 210°C · PLA' },
+  { state: 'FATIAMENTO', meta: 'SLICER — CAMADA 0.16MM · INFILL 15%' },
+  { state: 'IMPRESSÃO', meta: 'BICO 220°C · MESA 65°C · PLA' },
   { state: 'FINAL', meta: 'ACABAMENTO — APROVADO' }
 ];
 
@@ -76,6 +76,17 @@ function initProcess() {
     }
   }
 
+  if (scene && scene.layerInfo && hudLayer) {
+    let lastTxt = '';
+    const tick = () => {
+      const li = scene.layerInfo();
+      const txt = 'CAMADA ' + ('000' + li.layer).slice(-4) + ' / ' + ('000' + li.total).slice(-4);
+      if (txt !== lastTxt) { hudLayer.textContent = txt; lastTxt = txt; }
+      requestAnimationFrame(tick);
+    };
+    requestAnimationFrame(tick);
+  }
+
   let lastState = -1;
   function update(progress) {
     const p = Math.min(1, Math.max(0, progress));
@@ -107,8 +118,12 @@ function initProcess() {
     if (hudPct) hudPct.textContent = ('00' + (idx + 1)).slice(-3) + ' / 005';
     if (hudBar) hudBar.style.width = ((idx + local) / 5 * 100).toFixed(1) + '%';
     if (hudLayer) {
-      const layers = Math.round(Math.max(0, Math.min(1, (p - 0.6) / 0.2)) * 118);
-      hudLayer.textContent = 'CAMADA ' + ('000' + layers).slice(-4);
+      if (scene && scene.layerInfo) {
+        /* contador atualizado no loop abaixo (acompanha o bico suavizado) */
+      } else {
+        const layers = Math.round(Math.max(0, Math.min(1, (p - 0.6) / 0.2)) * 118);
+        hudLayer.textContent = 'CAMADA ' + ('000' + layers).slice(-4);
+      }
     }
     /* destaque da etapa ativa */
     if (idx !== lastState) {

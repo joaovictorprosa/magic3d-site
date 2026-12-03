@@ -72,14 +72,23 @@ function buildGeometry(quality = 'main') {
   return geo;
 }
 
-/* material PBR com camadas de impressão, revelação por altura e linha quente */
+/* material PBR de impressão FDM:
+   · linhas de camada ao longo do eixo de impressão (Z local da peça)
+   · revelação camada a camada (descarta o que ainda não foi impresso)
+   · "tampa" da camada atual com o preenchimento (infill) cruzado a 45°
+   · borda quente logo abaixo da camada que está saindo do bico */
 function createPrintMaterial(opts = {}) {
+  const range = opts.range || opts.yRange || new THREE.Vector2(-0.34, 0.34);
   const uniforms = {
     uReveal: { value: opts.revealStart === undefined ? 999 : opts.revealStart },
-    uLayer: { value: opts.layerHeight || 0.018 },
+    uLayer: { value: opts.layerHeight || 1 / 40 },
     uBand: { value: opts.bandAmount === undefined ? 0.55 : opts.bandAmount },
     uHot: { value: 0 },
-    uYRange: { value: opts.yRange || new THREE.Vector2(-1.05, 1.05) }
+    uRange: { value: range },
+    uLayerIdx: { value: 0 },
+    uCap: { value: new THREE.Color(opts.capColor || 0x9d84ff) },
+    uCamL: { value: new THREE.Vector3(0, 0, 10) },
+    uCutZ: { value: 0 }
   };
   const mat = new THREE.MeshStandardMaterial({
     color: new THREE.Color(opts.color || PALETTE.purple),
@@ -95,30 +104,47 @@ function createPrintMaterial(opts = {}) {
   mat.onBeforeCompile = (shader) => {
     Object.assign(shader.uniforms, uniforms);
     shader.vertexShader = shader.vertexShader
-      .replace('#include <common>', '#include <common>\nuniform vec2 uYRange;\nvarying float vLocalY;')
-      .replace('#include <begin_vertex>', '#include <begin_vertex>\nvLocalY = (position.y - uYRange.x) / max(uYRange.y - uYRange.x, 0.0001);');
+      .replace('#include <common>', '#include <common>\nuniform vec2 uRange;\nvarying float vAxis;\nvarying vec3 vPL;')
+      .replace('#include <begin_vertex>', '#include <begin_vertex>\nvAxis = (position.z - uRange.x) / max(uRange.y - uRange.x, 0.0001);\nvPL = position;');
     shader.fragmentShader = shader.fragmentShader
       .replace('#include <common>', `#include <common>
-        varying float vLocalY;
+        varying float vAxis;
+        varying vec3 vPL;
+        uniform vec3 uCamL;
+        uniform float uCutZ;
         uniform float uReveal;
         uniform float uLayer;
         uniform float uBand;
         uniform float uHot;
-        uniform vec2 uYRange;`)
+        uniform float uLayerIdx;
+        uniform vec3 uCap;`)
       .replace('#include <clipping_planes_fragment>', `#include <clipping_planes_fragment>
-        if (uReveal < 900.0 && vLocalY > uReveal) discard;`)
+        if (uReveal < 900.0 && vAxis > uReveal) discard;`)
       .replace('#include <color_fragment>', `#include <color_fragment>
-        float bandRaw = fract(vLocalY / uLayer);
-        float bandLine = smoothstep(0.62, 1.0, bandRaw);
-        float bandShade = mix(1.0, 0.62, bandLine * uBand);
-        diffuseColor.rgb *= bandShade;
-        float edge = pow(1.0 - abs(dot(normalize(vNormal), vec3(0.0, 0.0, 1.0))), 2.4);
-        diffuseColor.rgb += vec3(0.09, 0.06, 0.20) * edge * uBand;`)
+        float bandRaw = fract(vAxis / uLayer);
+        float bandLine = smoothstep(0.55, 1.0, bandRaw);
+        diffuseColor.rgb *= mix(1.0, 0.64, bandLine * uBand);
+        float rimEdge = pow(1.0 - abs(dot(normalize(vNormal), vec3(0.0, 0.0, 1.0))), 2.4);
+        diffuseColor.rgb += vec3(0.09, 0.06, 0.20) * rimEdge * uBand;
+        float capK = 0.0;
+        float hatch = 0.0;
+        if (uReveal < 900.0 && !gl_FrontFacing) {
+          capK = 1.0;
+          float dir = mod(uLayerIdx, 2.0) < 0.5 ? 1.0 : -1.0;
+          /* projeta o pixel no plano de corte: a tampa fica plana e o infill coerente */
+          vec3 rd = vPL - uCamL;
+          float tt = (uCutZ - uCamL.z) / (abs(rd.z) > 1e-4 ? rd.z : 1e-4);
+          vec2 q = (uCamL + rd * tt).xy;
+          float s = fract((q.x + dir * q.y) * 13.0);
+          hatch = 1.0 - smoothstep(0.07, 0.16, min(s, 1.0 - s));
+          diffuseColor.rgb = uCap * (0.16 + 0.34 * hatch);
+        }`)
       .replace('#include <emissivemap_fragment>', `#include <emissivemap_fragment>
-        float hot = (uReveal < 900.0) ? (1.0 - smoothstep(0.0, uLayer * 2.6, uReveal - vLocalY)) : 0.0;
-        totalEmissiveRadiance += vec3(1.0, 0.72, 0.28) * hot * uHot * 2.6;`);
+        float hot = (uReveal < 900.0) ? (1.0 - smoothstep(0.0, uLayer * 2.4, uReveal - vAxis)) : 0.0;
+        totalEmissiveRadiance += vec3(1.0, 0.66, 0.26) * hot * uHot * 2.0 * (1.0 - capK);
+        totalEmissiveRadiance += uCap * capK * (0.18 + 0.55 * hatch) + vec3(1.0, 0.62, 0.25) * capK * hatch * uHot * 0.35;`);
   };
-  mat.customProgramCacheKey = () => 'magic-print-material-v2';
+  mat.customProgramCacheKey = () => 'magic-print-material-v4';
   return mat;
 }
 
@@ -173,8 +199,102 @@ function makeParticles(count, spread, color, size, opacity = 0.5) {
   return new THREE.Points(geo, mat);
 }
 
+/* ─────────── fita (ribbon) ao longo de um contorno: o filamento depositado ─────────── */
+function ribbonGeometry(pts, width) {
+  const P = pts.concat([pts[0]]);
+  const n = P.length;
+  const pos = [];
+  const idx = [];
+  for (let i = 0; i < n; i++) {
+    const a = P[i === 0 ? n - 2 : i - 1];
+    const c = P[i === n - 1 ? 1 : i + 1];
+    const dx = c.x - a.x, dy = c.y - a.y;
+    const l = Math.hypot(dx, dy) || 1;
+    const nx = (-dy / l) * width / 2, ny = (dx / l) * width / 2;
+    pos.push(P[i].x + nx, P[i].y + ny, 0, P[i].x - nx, P[i].y - ny, 0);
+    if (i < n - 1) { const k = i * 2; idx.push(k, k + 1, k + 2, k + 1, k + 3, k + 2); }
+  }
+  const g = new THREE.BufferGeometry();
+  g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
+  g.setIndex(idx);
+  g.userData.segs = n - 1;
+  return g;
+}
+
+/* textura da mesa PEI texturizada (preto grafite com pontilhado dourado) */
+function bedTexture() {
+  const c = document.createElement('canvas');
+  c.width = c.height = 1024;
+  const ctx = c.getContext('2d');
+  const g = ctx.createRadialGradient(512, 470, 60, 512, 512, 720);
+  g.addColorStop(0, '#2c2638');
+  g.addColorStop(1, '#16131f');
+  ctx.fillStyle = g; ctx.fillRect(0, 0, 1024, 1024);
+  for (let i = 0; i < 26000; i++) {
+    const x = Math.random() * 1024, y = Math.random() * 1024;
+    const a = Math.random() * 0.16;
+    ctx.fillStyle = Math.random() < 0.55 ? `rgba(214,182,120,${a})` : `rgba(255,255,255,${a * 0.5})`;
+    ctx.fillRect(x, y, 1.3, 1.3);
+  }
+  ctx.strokeStyle = 'rgba(185,167,255,0.16)';
+  ctx.lineWidth = 2;
+  ctx.strokeRect(34, 34, 956, 956);
+  ctx.setLineDash([6, 10]);
+  ctx.strokeStyle = 'rgba(185,167,255,0.09)';
+  for (let k = 1; k < 4; k++) {
+    ctx.beginPath(); ctx.moveTo(34 + k * 239, 34); ctx.lineTo(34 + k * 239, 990); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(34, 34 + k * 239); ctx.lineTo(990, 34 + k * 239); ctx.stroke();
+  }
+  ctx.setLineDash([]);
+  ctx.font = '500 26px "JetBrains Mono", monospace';
+  ctx.fillStyle = 'rgba(214,190,140,0.55)';
+  ctx.fillText('MAGIC 3D · TEXTURED PEI', 60, 975);
+  ctx.textAlign = 'right';
+  ctx.fillText('256 × 256', 964, 975);
+  const t = new THREE.CanvasTexture(c);
+  t.colorSpace = THREE.SRGBColorSpace;
+  t.anisotropy = 4;
+  return t;
+}
+
+/* cabeçote estilo Bambu A1: carenagem escura, faixa roxa, bloco aquecedor e bico de latão */
+function makeToolhead() {
+  const head = new THREE.Group();
+  const metal = new THREE.MeshStandardMaterial({ color: 0xcfcadf, metalness: 0.85, roughness: 0.3 });
+  const shell = new THREE.MeshStandardMaterial({ color: 0x221e33, metalness: 0.25, roughness: 0.55 });
+  const accent = new THREE.MeshStandardMaterial({ color: 0x7b5cff, emissive: 0x7b5cff, emissiveIntensity: 1.4, roughness: 0.4 });
+  const brass = new THREE.MeshStandardMaterial({ color: 0xe0ab4a, metalness: 0.9, roughness: 0.25, emissive: 0xff7a1a, emissiveIntensity: 0 });
+
+  const tip = new THREE.Mesh(new THREE.ConeGeometry(0.03, 0.07, 18), brass);
+  tip.rotation.x = Math.PI; tip.position.y = 0.035;
+  const hex = new THREE.Mesh(new THREE.CylinderGeometry(0.045, 0.045, 0.04, 6), brass);
+  hex.position.y = 0.09;
+  const block = new THREE.Mesh(new THREE.BoxGeometry(0.17, 0.1, 0.14), metal);
+  block.position.y = 0.16;
+  const body = new THREE.Mesh(new THREE.BoxGeometry(0.34, 0.36, 0.26), shell);
+  body.position.y = 0.39;
+  const strip = new THREE.Mesh(new THREE.BoxGeometry(0.345, 0.03, 0.265), accent);
+  strip.position.y = 0.26;
+  const fan = new THREE.Mesh(new THREE.TorusGeometry(0.05, 0.008, 8, 24), metal);
+  fan.position.set(0, 0.41, 0.132);
+  const fanHub = new THREE.Mesh(new THREE.CircleGeometry(0.018, 16), accent);
+  fanHub.position.set(0, 0.41, 0.133);
+  head.add(tip, hex, block, body, strip, fan, fanHub);
+  head.scale.setScalar(0.72);
+
+  const light = new THREE.PointLight(0xffa24a, 0, 1.6, 2);
+  light.position.y = 0.02;
+  head.add(light);
+  head.userData = { brass, light, fanHub };
+  return head;
+}
+
 /* ══════════════════════════════════════════════════════════════
    CENA DO PROCESSO — sticky, dirigida por scroll
+   SKETCH → MODELAGEM → FATIAMENTO → IMPRESSÃO → PRODUTO FINAL
+   Na impressão a peça fica deitada na mesa, como de verdade:
+   o bico percorre o contorno de cada camada e o preenchimento
+   aparece por dentro, até a peça sair da mesa pronta.
    ══════════════════════════════════════════════════════════════ */
 export function createProcessScene(canvas, opts = {}) {
   if (!canvas || !webglSupported()) return null;
@@ -190,210 +310,183 @@ export function createProcessScene(canvas, opts = {}) {
 
   const scene = new THREE.Scene();
   scene.environment = makeEnvironment(renderer);
-  scene.fog = new THREE.FogExp2(PALETTE.bg, 0.04);
+  scene.fog = new THREE.FogExp2(PALETTE.bg, 0.035);
 
   const camera = new THREE.PerspectiveCamera(30, 1, 0.1, 100);
   camera.position.set(0, 0.1, 6.2);
 
-  /* tudo da narrativa vive no mesmo "stage" (objeto + grade + fatias + bico) */
+  /* stage (desloca para o lado do texto) → spin (giro em torno do eixo vertical)
+     → tilt (deita a peça na mesa) → geometria */
   const stage = new THREE.Group();
-  scene.add(stage);
+  const spin = new THREE.Group();
+  const tilt = new THREE.Group();
+  scene.add(stage); stage.add(spin); spin.add(tilt);
 
   const geoMain = buildGeometry('main');
   const geoWire = buildGeometry('wire');
   if (!geoMain) return null;
-
   geoMain.computeBoundingBox();
-  const Y_MIN = geoMain.boundingBox.min.y;
-  const Y_MAX = geoMain.boundingBox.max.y;
-  const H = Y_MAX - Y_MIN;
+  const bb = geoMain.boundingBox;
+  const Y_MIN = bb.min.y, Y_MAX = bb.max.y, H = Y_MAX - Y_MIN;
+  const Z_MIN = bb.min.z, Z_MAX = bb.max.z, D = Z_MAX - Z_MIN;
   const GROUND_Y = Y_MIN - 0.02;
+  const BED_Y = -0.62;
+  const N_LAYERS = lowPower ? 28 : 40;
+  const LAYER = D / N_LAYERS;
 
   /* ── sólido ── */
   const matSolid = createPrintMaterial({
     color: PALETTE.purple, roughness: 0.34, metalness: 0.18,
     opacity: 1, revealStart: 999, bandAmount: 0.5, emissiveIntensity: 0.55,
-    layerHeight: 1 / 58, yRange: new THREE.Vector2(Y_MIN, Y_MAX)
+    layerHeight: 1 / N_LAYERS, range: new THREE.Vector2(Z_MIN, Z_MAX), capColor: 0xa58cff
   });
   const solid = new THREE.Mesh(geoMain, matSolid);
-  stage.add(solid);
+  tilt.add(solid);
 
-  /* ── wireframe (view de modelagem) ── */
-  const wireMat = new THREE.LineBasicMaterial({
-    color: PALETTE.purpleLight, transparent: true, opacity: 0, depthWrite: false
-  });
-  const wire = new THREE.LineSegments(new THREE.WireframeGeometry(geoWire), wireMat);
-  stage.add(wire);
+  /* ── modelagem: arestas limpas + malha leve ── */
+  const edgeMat = new THREE.LineBasicMaterial({ color: 0xe4dcff, transparent: true, opacity: 0, depthWrite: false });
+  const edges = new THREE.LineSegments(new THREE.EdgesGeometry(geoWire, 18), edgeMat);
+  const meshMat = new THREE.LineBasicMaterial({ color: PALETTE.purpleLight, transparent: true, opacity: 0, depthWrite: false });
+  const mesh = new THREE.LineSegments(new THREE.WireframeGeometry(geoWire), meshMat);
+  const vtxMat = new THREE.PointsMaterial({ color: PALETTE.yellow, size: 0.026, transparent: true, opacity: 0, depthWrite: false });
+  const vtx = new THREE.Points(new THREE.EdgesGeometry(geoWire, 18), vtxMat);
+  tilt.add(edges, mesh, vtx);
 
   /* ── sketch: contorno + halo + ponta luminosa ── */
+  const shapePoints = shapesFromBrand().map(s => s.getPoints(1));
   const sketchGroup = new THREE.Group();
   const sketchSet = [];
-  const shapePoints = shapesFromBrand().map(s => s.getPoints(1));
   shapePoints.forEach(pts => {
     const v = [];
     pts.forEach(p => v.push(p.x, p.y, 0));
+    v.push(pts[0].x, pts[0].y, 0);
     const g = new THREE.BufferGeometry();
     g.setAttribute('position', new THREE.Float32BufferAttribute(v, 3));
-    const core = new THREE.LineBasicMaterial({
-      color: 0xF2ECFF, transparent: true, opacity: 1, depthWrite: false
-    });
-    const glow = new THREE.LineBasicMaterial({
-      color: PALETTE.purple, transparent: true, opacity: 0.5, depthWrite: false,
-      blending: THREE.AdditiveBlending
-    });
+    const core = new THREE.LineBasicMaterial({ color: 0xF2ECFF, transparent: true, opacity: 1, depthWrite: false });
+    const glow = new THREE.LineBasicMaterial({ color: PALETTE.purple, transparent: true, opacity: 0.5, depthWrite: false, blending: THREE.AdditiveBlending });
     const line = new THREE.Line(g, core);
     const halo = new THREE.Line(g, glow);
     halo.scale.set(1.014, 1.014, 1);
-    line.userData.maxCount = pts.length;
-    halo.userData.maxCount = pts.length;
+    line.userData.maxCount = pts.length + 1;
     g.setDrawRange(0, 0);
     line.userData.glow = halo;
     sketchSet.push(line);
     sketchGroup.add(line, halo);
   });
-  sketchGroup.position.z = 0.34;
-  stage.add(sketchGroup);
+  sketchGroup.position.z = Z_MAX + 0.01;
+  tilt.add(sketchGroup);
 
   const pen = new THREE.Mesh(
-    new THREE.SphereGeometry(0.05, 14, 14),
+    new THREE.SphereGeometry(0.045, 14, 14),
     new THREE.MeshBasicMaterial({ color: 0xffffff, transparent: true, opacity: 0 })
   );
   pen.add(new THREE.PointLight(0xc9b7ff, 3.4, 2.4, 2));
-  stage.add(pen);
+  tilt.add(pen);
 
-  /* ── grade + eixos ── */
+  const handlePts = [];
+  shapePoints.forEach(pts => {
+    const step = Math.max(1, Math.floor(pts.length / 6));
+    for (let i = 0; i < pts.length; i += step) handlePts.push(pts[i].x, pts[i].y, Z_MAX + 0.02);
+  });
+  const handleGeo = new THREE.BufferGeometry();
+  handleGeo.setAttribute('position', new THREE.Float32BufferAttribute(handlePts, 3));
+  const handles = new THREE.Points(handleGeo, new THREE.PointsMaterial({
+    color: PALETTE.yellow, size: 0.034, transparent: true, opacity: 0, depthWrite: false
+  }));
+  tilt.add(handles);
+
+  /* ── grade de modelagem (peça em pé) ── */
   const gridHelper = new THREE.GridHelper(9, 18, PALETTE.purpleDim, PALETTE.grid);
   gridHelper.position.y = GROUND_Y;
   gridHelper.material.transparent = true;
   gridHelper.material.opacity = 0;
   stage.add(gridHelper);
 
-  const axesGroup = new THREE.Group();
-  axesGroup.position.y = GROUND_Y;
-  const axis = (dir, color) => {
-    const g = new THREE.BufferGeometry();
-    const d = dir.clone().multiplyScalar(1.5);
-    g.setAttribute('position', new THREE.Float32BufferAttribute([0, 0, 0, d.x, d.y, d.z], 3));
-    const l = new THREE.Line(g, new THREE.LineBasicMaterial({ color, transparent: true, opacity: 0 }));
-    axesGroup.add(l);
-    return l;
-  };
-  const axX = axis(new THREE.Vector3(1, 0, 0), PALETTE.purple);
-  const axY = axis(new THREE.Vector3(0, 1, 0), PALETTE.yellow);
-  const axZ = axis(new THREE.Vector3(0, 0, 1), PALETTE.mist);
-  stage.add(axesGroup);
+  /* ── mesa de impressão (gira junto com a peça) ── */
+  const bed = new THREE.Group();
+  const bedTop = new THREE.MeshStandardMaterial({ map: bedTexture(), roughness: 0.72, metalness: 0.32, transparent: true, opacity: 0 });
+  const bedSide = new THREE.MeshStandardMaterial({ color: 0x1a1726, roughness: 0.5, metalness: 0.5, transparent: true, opacity: 0 });
+  const BED_S = 2.75;
+  const bedMesh = new THREE.Mesh(new THREE.BoxGeometry(BED_S, 0.07, BED_S), [bedSide, bedSide, bedTop, bedSide, bedSide, bedSide]);
+  bedMesh.position.y = -0.035;
+  const bedEdgeMat = new THREE.LineBasicMaterial({ color: PALETTE.purpleLight, transparent: true, opacity: 0, depthWrite: false });
+  const bedEdge = new THREE.LineSegments(new THREE.EdgesGeometry(new THREE.BoxGeometry(BED_S, 0.07, BED_S)), bedEdgeMat);
+  bedEdge.position.y = -0.035;
+  bed.add(bedMesh, bedEdge);
+  spin.add(bed);
 
-  /* ── fatiamento: contornos empilhados ── */
-  const SLICES = lowPower ? 10 : 18;
+  /* ── fatiamento: contornos por camada (cores do preview do fatiador) ── */
+  const SLICES = lowPower ? 12 : 20;
   const sliceSet = [];
-  shapePoints.forEach(pts => {
-    for (let i = 0; i < SLICES; i++) {
-      const v = [];
-      pts.forEach(p => v.push(p.x, p.y, 0));
-      const g = new THREE.BufferGeometry();
-      g.setAttribute('position', new THREE.Float32BufferAttribute(v, 3));
-      const m = new THREE.LineBasicMaterial({
-        color: i % 6 === 0 ? PALETTE.yellow : PALETTE.purple,
-        transparent: true, opacity: 0, depthWrite: false, blending: THREE.AdditiveBlending
-      });
-      const l = new THREE.Line(g, m);
-      l.userData.k = i / (SLICES - 1);
-      l.rotation.x = Math.PI / 2;
-      stage.add(l);
-      sliceSet.push(l);
-    }
-  });
-
-  /* ── fatiamento: placas (camadas) que se separam no ar ── */
-  const PLATES = lowPower ? 7 : 11;
-  const plateSet = [];
-  {
-    const plateGeo = new THREE.ExtrudeGeometry(shapesFromBrand(), {
-      depth: 0.018, bevelEnabled: false, curveSegments: 2
-    });
-    plateGeo.center();
-    plateGeo.computeBoundingBox();
-    for (let i = 0; i < PLATES; i++) {
-      const k = i / (PLATES - 1);
-      const m = new THREE.MeshStandardMaterial({
-        color: new THREE.Color(PALETTE.purple),
-        emissive: new THREE.Color(0x3b2a8c), emissiveIntensity: 1.1,
-        roughness: 0.45, metalness: 0.1,
-        transparent: true, opacity: 0, depthWrite: false, side: THREE.DoubleSide
-      });
-      const mesh = new THREE.Mesh(plateGeo, m);
-      mesh.userData.k = k;
-      mesh.visible = false;
-      stage.add(mesh);
-      plateSet.push(mesh);
-    }
-  }
-
-  /* ── alças de vetor (pontos de ancoragem no estado sketch) ── */
-  const handlePts = [];
-  shapePoints.forEach(pts => {
-    const step = Math.max(1, Math.floor(pts.length / 6));   // só alguns pontos viram "âncora"
-    for (let i = 0; i < pts.length; i += step) handlePts.push(pts[i].x, pts[i].y, 0.36);
-  });
-  const handleGeo = new THREE.BufferGeometry();
-  handleGeo.setAttribute('position', new THREE.Float32BufferAttribute(handlePts, 3));
-  const handles = new THREE.Points(handleGeo, new THREE.PointsMaterial({
-    color: PALETTE.yellow, size: 0.032, transparent: true, opacity: 0,
-    depthWrite: false
-  }));
-  stage.add(handles);
-
-  /* ── impressão: contorno da camada atual ── */
-  const layerSet = [];
-  shapePoints.forEach(pts => {
+  const cLow = new THREE.Color(PALETTE.purpleDim), cHigh = new THREE.Color(PALETTE.yellow);
+  for (let i = 0; i < SLICES; i++) {
+    const k = i / (SLICES - 1);
     const v = [];
-    pts.forEach(p => v.push(p.x, p.y, 0));
+    shapePoints.forEach(pts => {
+      for (let j = 0; j < pts.length; j++) {
+        const a = pts[j], b = pts[(j + 1) % pts.length];
+        v.push(a.x, a.y, 0, b.x, b.y, 0);
+      }
+    });
     const g = new THREE.BufferGeometry();
     g.setAttribute('position', new THREE.Float32BufferAttribute(v, 3));
-    const l = new THREE.Line(g, new THREE.LineBasicMaterial({
-      color: 0xffeec2, transparent: true, opacity: 0, depthWrite: false,
-      blending: THREE.AdditiveBlending
+    const l = new THREE.LineSegments(g, new THREE.LineBasicMaterial({
+      color: cLow.clone().lerp(cHigh, k), transparent: true, opacity: 0, depthWrite: false, blending: THREE.AdditiveBlending
     }));
-    l.rotation.x = Math.PI / 2;
-    stage.add(l);
-    layerSet.push(l);
+    l.userData.k = k;
+    l.position.z = Z_MIN + k * D;
+    tilt.add(l);
+    sliceSet.push(l);
+  }
+  const scanMat = new THREE.MeshBasicMaterial({
+    color: PALETTE.purpleLight, transparent: true, opacity: 0, depthWrite: false,
+    blending: THREE.AdditiveBlending, side: THREE.DoubleSide
+  });
+  const scan = new THREE.Mesh(new THREE.PlaneGeometry(BED_S * 0.92, BED_S * 0.92), scanMat);
+  tilt.add(scan);
+
+  /* ── impressão: trilha de filamento recém depositado + bico ── */
+  const paths = shapePoints.map(pts => {
+    const P = pts.concat([pts[0]]);
+    const cum = [0];
+    for (let i = 1; i < P.length; i++) cum.push(cum[i - 1] + Math.hypot(P[i].x - P[i - 1].x, P[i].y - P[i - 1].y));
+    return { P, cum, len: cum[cum.length - 1] };
+  });
+  const TOTAL = paths.reduce((s, p) => s + p.len, 0);
+  const trailMat = new THREE.MeshBasicMaterial({
+    color: 0xffd08a, transparent: true, opacity: 0, depthWrite: false,
+    blending: THREE.AdditiveBlending, side: THREE.DoubleSide
+  });
+  const trails = shapePoints.map(pts => {
+    const m = new THREE.Mesh(ribbonGeometry(pts, 0.03), trailMat);
+    m.geometry.setDrawRange(0, 0);
+    tilt.add(m);
+    return m;
   });
 
   const hotCanvas = document.createElement('canvas');
   hotCanvas.width = hotCanvas.height = 128;
   const hc = hotCanvas.getContext('2d');
   const hg = hc.createRadialGradient(64, 64, 0, 64, 64, 64);
-  hg.addColorStop(0, 'rgba(255,196,110,.9)');
-  hg.addColorStop(0.4, 'rgba(255,150,60,.28)');
+  hg.addColorStop(0, 'rgba(255,196,110,.95)');
+  hg.addColorStop(0.35, 'rgba(255,150,60,.3)');
   hg.addColorStop(1, 'rgba(255,120,0,0)');
   hc.fillStyle = hg; hc.fillRect(0, 0, 128, 128);
-  const hotGlow = new THREE.Mesh(
-    new THREE.PlaneGeometry(1.9, 1.9),
-    new THREE.MeshBasicMaterial({
-      map: new THREE.CanvasTexture(hotCanvas), transparent: true, opacity: 0,
-      blending: THREE.AdditiveBlending, depthWrite: false
-    })
+  const spark = new THREE.Mesh(
+    new THREE.PlaneGeometry(0.42, 0.42),
+    new THREE.MeshBasicMaterial({ map: new THREE.CanvasTexture(hotCanvas), transparent: true, opacity: 0, blending: THREE.AdditiveBlending, depthWrite: false })
   );
-  hotGlow.rotation.x = -Math.PI / 2;
-  stage.add(hotGlow);
+  tilt.add(spark);
 
-  /* ── bico da impressora ── */
-  const nozzle = new THREE.Group();
-  nozzle.add(new THREE.Mesh(
-    new THREE.CylinderGeometry(0.05, 0.08, 0.22, 12),
-    new THREE.MeshStandardMaterial({ color: 0xd8d5e8, metalness: 0.9, roughness: 0.26 })
-  ));
-  const nozzleTip = new THREE.Mesh(
-    new THREE.ConeGeometry(0.042, 0.1, 12),
-    new THREE.MeshStandardMaterial({
-      color: 0xffc845, emissive: 0xff8a12, emissiveIntensity: 2.4, metalness: 0.6, roughness: 0.28
-    })
-  );
-  nozzleTip.position.y = -0.15;
-  nozzle.add(nozzleTip);
-  nozzle.add(new THREE.PointLight(0xffb347, 5, 3, 2));
-  nozzle.visible = false;
-  stage.add(nozzle);
+  const head = makeToolhead();
+  head.visible = false;
+  stage.add(head);
+  const railMat = new THREE.MeshStandardMaterial({ color: 0x2a2540, metalness: 0.7, roughness: 0.35, transparent: true, opacity: 0 });
+  const rail = new THREE.Mesh(new THREE.BoxGeometry(3.3, 0.05, 0.07), railMat);
+  const railLine = new THREE.Mesh(new THREE.BoxGeometry(3.3, 0.008, 0.072), new THREE.MeshBasicMaterial({ color: PALETTE.purple, transparent: true, opacity: 0 }));
+  railLine.position.y = -0.026;
+  rail.add(railLine);
+  stage.add(rail);
 
   /* ── brilho do chão ── */
   const glowCanvas = document.createElement('canvas');
@@ -406,16 +499,12 @@ export function createProcessScene(canvas, opts = {}) {
   gc.fillStyle = rg; gc.fillRect(0, 0, 256, 256);
   const floorGlow = new THREE.Mesh(
     new THREE.PlaneGeometry(7.5, 7.5),
-    new THREE.MeshBasicMaterial({
-      map: new THREE.CanvasTexture(glowCanvas), transparent: true, opacity: 0,
-      blending: THREE.AdditiveBlending, depthWrite: false
-    })
+    new THREE.MeshBasicMaterial({ map: new THREE.CanvasTexture(glowCanvas), transparent: true, opacity: 0, blending: THREE.AdditiveBlending, depthWrite: false })
   );
   floorGlow.rotation.x = -Math.PI / 2;
-  floorGlow.position.y = GROUND_Y + 0.008;
   stage.add(floorGlow);
 
-  /* ── partículas (no mundo, dão profundidade) ── */
+  /* ── partículas ── */
   const pCount = Math.round((CFG.particles || 620) * (lowPower ? 0.45 : 1));
   const dustPurple = makeParticles(Math.round(pCount * 0.84), [11, 7.5, 7], PALETTE.purple, lowPower ? 0.05 : 0.036, 0.42);
   const dustYellow = makeParticles(Math.max(10, Math.round(pCount * 0.16)), [11, 7.5, 7], PALETTE.yellow, lowPower ? 0.06 : 0.044, 0.5);
@@ -426,10 +515,11 @@ export function createProcessScene(canvas, opts = {}) {
   const key = new THREE.DirectionalLight(0xc9b9ff, 2.7); key.position.set(-3.4, 3.2, 4.2); scene.add(key);
   const rim = new THREE.DirectionalLight(0xffc845, 1.8); rim.position.set(3.6, -1.1, -2.6); scene.add(rim);
   const fill = new THREE.DirectionalLight(0x6d5bff, 1.15); fill.position.set(4.2, 2.4, 2.4); scene.add(fill);
+  const top = new THREE.DirectionalLight(0xffffff, 1.2); top.position.set(0.5, 5, 1.5); scene.add(top);
   const front = new THREE.PointLight(0xffffff, 16, 16, 2); front.position.set(0.6, 1.0, 3.4); scene.add(front);
 
   /* ── enquadramento ── */
-  let vw = 1, vh = 1, portrait = false;
+  let vw = 1, vh = 1, portrait = false, dist0 = 6;
   function fit() {
     const rect = canvas.getBoundingClientRect();
     vw = Math.max(1, rect.width); vh = Math.max(1, rect.height);
@@ -441,7 +531,7 @@ export function createProcessScene(canvas, opts = {}) {
     const targetW = portrait ? 3.0 : 3.7;
     const dH = (targetH / 2) / Math.tan(THREE.MathUtils.degToRad(camera.fov / 2));
     const dW = (targetW / 2) / (Math.tan(THREE.MathUtils.degToRad(camera.fov / 2)) * aspect);
-    camera.position.z = Math.max(dH, dW) * 0.9;
+    dist0 = Math.max(dH, dW) * 0.9;
     stage.userData.baseY = portrait ? (H * 0.42) : 0.02;
     camera.updateProjectionMatrix();
   }
@@ -452,10 +542,11 @@ export function createProcessScene(canvas, opts = {}) {
 
   /* ── narrativa ── */
   const STATE = ['SKETCH', 'MODELAGEM', 'FATIAMENTO', 'IMPRESSÃO', 'FINAL'];
-  let progress = 0;
+  let progress = 0, shown = 0;
   let pointer = { x: 0, y: 0 }, pointerSmooth = { x: 0, y: 0 };
   let visible = true, running = true, frame = 0;
-  let stageX = 0, stageXTarget = 0, solidRotBase = 0;
+  let stageX = 0, stageXTarget = 0, spinBase = 0, camFlat = 0, camFlatTarget = 0;
+  let layerNow = 0, printing = false, curIdx = 0;
 
   const clamp = (v, a, b) => Math.min(b, Math.max(a, v));
   const smoothstep = (a, b, x) => { const t = clamp((x - a) / (b - a), 0, 1); return t * t * (3 - 2 * t); };
@@ -465,70 +556,97 @@ export function createProcessScene(canvas, opts = {}) {
     const i = Math.floor(seg);
     return [i, seg - i];
   };
+  const tmp = new THREE.Vector3();
 
-  function applyState(idx) {
-    const local = phaseRange(progress)[1];
+  /* ponto do contorno a uma fração f (0..1) do caminho total do bico */
+  function pathAt(f) {
+    let d = clamp(f, 0, 1) * TOTAL;
+    for (let s = 0; s < paths.length; s++) {
+      const p = paths[s];
+      if (d <= p.len || s === paths.length - 1) {
+        let i = 1;
+        while (i < p.cum.length - 1 && p.cum[i] < d) i++;
+        const seg = p.cum[i] - p.cum[i - 1] || 1;
+        const t = clamp((d - p.cum[i - 1]) / seg, 0, 1);
+        return { s, i, x: mix(p.P[i - 1].x, p.P[i].x, t), y: mix(p.P[i - 1].y, p.P[i].y, t) };
+      }
+      d -= p.len;
+    }
+    return { s: 0, i: 0, x: 0, y: 0 };
+  }
+
+  function applyState(p) {
+    const [idx, local] = phaseRange(p);
+    curIdx = idx;
     const u = matSolid.userData.uniforms;
 
-    let sketch = 0, wireO = 0, solidO = 0, gridO = 0, sliceO = 0;
-    let reveal = 999, hot = 0, band = 0.5, rot = 0, penO = 0, plates = 0, handlesO = 0;
+    let sketch = 0, edgeO = 0, meshO = 0, solidO = 0, gridO = 0, sliceO = 0, scanK = -1;
+    let reveal = 999, hot = 0, band = 0.5, rot = 0, penO = 0, handlesO = 0;
+    let flat = 0, bedO = 0, headO = 0, printP = -1, lift = 0;
 
     switch (idx) {
-      case 0: /* SKETCH — o traço nasce */
+      case 0: /* SKETCH */
         sketch = 0.68 + 0.32 * smoothstep(0, 0.92, local);
-        penO = 1;
-        handlesO = 0.85;
+        penO = 1; handlesO = 0.85;
         gridO = smoothstep(0.85, 1, local) * 0.2;
         stageXTarget = portrait ? 0 : 0.85;
         break;
-      case 1: /* MODELAGEM — wireframe, grade e eixos */
-        sketch = 1; penO = 0;
-        wireO = smoothstep(0, 0.4, local);
-        solidO = smoothstep(0.2, 0.9, local) * 0.18;
+      case 1: /* MODELAGEM — arestas, vértices e malha */
+        sketch = 1 - smoothstep(0.5, 1, local);
+        edgeO = smoothstep(0, 0.4, local);
+        meshO = smoothstep(0.1, 0.5, local) * 0.16;
+        solidO = smoothstep(0.25, 0.9, local) * 0.2;
         gridO = 0.95;
-        handlesO = 0.5 * (1 - smoothstep(0.5, 1, local));
-        rot = 0.06 + smoothstep(0, 1, local) * 0.26;
+        handlesO = 0.55 * (1 - smoothstep(0.4, 0.9, local));
+        rot = 0.06 + smoothstep(0, 1, local) * 0.32;
         stageXTarget = portrait ? 0 : -0.85;
         break;
-      case 2: /* FATIAMENTO — camadas se empilhando */
-        sketch = 1 - smoothstep(0, 0.28, local);
-        wireO = 0.5 - smoothstep(0.1, 0.7, local) * 0.34;
-        solidO = mix(0.16, 0.26, smoothstep(0, 0.6, local));
-        plates = smoothstep(0, 0.85, local);
-        band = mix(0.6, 1.25, smoothstep(0, 0.6, local));
-        gridO = 0.95 - smoothstep(0.55, 1, local) * 0.5;
-        sliceO = Math.sin(clamp(local, 0, 1) * Math.PI) * 1.05;
-        rot = 0.32 + smoothstep(0, 1, local) * 0.22;
+      case 2: /* FATIAMENTO — deita na mesa e corta em camadas */
+        flat = smoothstep(0.02, 0.45, local);
+        bedO = smoothstep(0.08, 0.45, local);
+        edgeO = 0.7 * (1 - smoothstep(0.25, 0.7, local));
+        meshO = 0.12 * (1 - smoothstep(0.1, 0.5, local));
+        solidO = mix(0.2, 0.14, smoothstep(0.3, 0.7, local));
+        gridO = 0.95 * (1 - bedO);
+        scanK = smoothstep(0.42, 0.97, local);
+        sliceO = smoothstep(0.38, 0.55, local);
+        band = 1.1;
+        headO = smoothstep(0.9, 1, local);
+        rot = mix(0.38, -0.5, flat);
         stageXTarget = portrait ? 0 : 0.85;
         break;
       case 3: /* IMPRESSÃO — camada por camada */
-        sketch = 0; wireO = smoothstep(0, 0.25, local) * 0.1; solidO = 1;
-        band = mix(1.1, 0.42, smoothstep(0.6, 1, local));
-        gridO = 0.5 - smoothstep(0.4, 1, local) * 0.42;
-        reveal = mix(0.008, 1, smoothstep(0.02, 0.97, local));
-        hot = smoothstep(0.02, 0.1, local) * (1 - smoothstep(0.9, 1, local));
-        rot = 0.54 + smoothstep(0, 1, local) * 0.2;
+        flat = 1; bedO = 1; solidO = 1;
+        printP = smoothstep(0.02, 0.95, local);
+        sliceO = 0.45 * (1 - smoothstep(0, 0.12, local));
+        scanK = 1.01;
+        band = mix(1.1, 0.6, smoothstep(0.7, 1, local));
+        hot = 1 - smoothstep(0.93, 1, local);
+        headO = 1;
+        rot = -0.5 + local * 0.45;
         stageXTarget = portrait ? 0 : -0.85;
         break;
-      default: /* PRODUTO FINAL */
-        sketch = 0; wireO = 0; solidO = 1;
-        band = mix(0.42, 0.1, smoothstep(0, 0.6, local));
-        gridO = 0.45 - smoothstep(0, 0.8, local) * 0.45;
-        reveal = 999;
-        rot = 0.74 + smoothstep(0, 1, local) * 0.18;
+      default: /* PRODUTO FINAL — sai da mesa e mostra o resultado */
+        flat = 1 - smoothstep(0.08, 0.6, local);
+        lift = Math.sin(smoothstep(0, 0.6, local) * Math.PI) * 0.45;
+        bedO = 1 - smoothstep(0.05, 0.45, local);
+        headO = 1 - smoothstep(0, 0.2, local);
+        solidO = 1;
+        band = mix(0.6, 0.22, smoothstep(0, 0.6, local));
+        rot = mix(-0.05, 0.85, smoothstep(0, 1, local));
         stageXTarget = 0;
         break;
     }
+    camFlatTarget = Math.max(flat, idx === 4 ? flat * 0.6 : 0);
 
-    /* traço progressivo + ponta */
+    /* traço progressivo + ponta (sketch) */
     let penPt = null;
     sketchSet.forEach((l, i) => {
       const stagger = (i / Math.max(1, sketchSet.length)) * 0.12;
       const t = clamp((sketch - stagger) / (1 - stagger || 1), 0, 1);
       const count = Math.max(2, Math.floor(l.userData.maxCount * t));
       l.geometry.setDrawRange(0, count);
-      if (l.userData.glow) l.userData.glow.geometry.setDrawRange(0, count);
-      const vis = clamp(t * 2, 0, 1);
+      const vis = clamp(t * 2, 0, 1) * (idx <= 1 ? 1 : 0);
       l.material.opacity = 0.95 * vis;
       if (l.userData.glow) l.userData.glow.material.opacity = 0.5 * vis;
       if (penO > 0 && t > 0.001 && t < 0.999) {
@@ -537,110 +655,143 @@ export function createProcessScene(canvas, opts = {}) {
         penPt = new THREE.Vector3(arr[k], arr[k + 1], sketchGroup.position.z);
       }
     });
-    if (penPt) {
-      penPt.applyAxisAngle(new THREE.Vector3(0, 1, 0), sketchGroup.rotation.y);
-      pen.position.copy(penPt);
-      pen.material.opacity = 0.95;
-      pen.scale.setScalar(1 + Math.sin(frame * 0.35) * 0.15);
-    } else {
-      pen.material.opacity = 0;
-    }
+    if (penPt) { pen.position.copy(penPt); pen.material.opacity = 0.95; }
+    else pen.material.opacity = 0;
 
-    wireMat.opacity = wireO;
+    edgeMat.opacity = edgeO;
+    meshMat.opacity = meshO;
+    vtxMat.opacity = edgeO * (idx === 1 ? 0.9 : 0.4);
+    handles.material.opacity = handlesO * 0.9;
+    gridHelper.material.opacity = gridO;
+
+    /* transformações: deitar na mesa / levantar no final */
+    tilt.rotation.x = -flat * Math.PI / 2;
+    tilt.position.y = mix(0, BED_Y - Z_MIN, flat) + lift;
+    bed.position.y = BED_Y - (1 - bedO) * 0.5;
+    bedTop.opacity = bedO; bedSide.opacity = bedO; bedEdgeMat.opacity = bedO * 0.35;
+    bedMesh.visible = bedO > 0.01;
+    floorGlow.position.y = mix(GROUND_Y, BED_Y - 0.08, bedO);
+    floorGlow.material.opacity = (idx === 0 ? 0.22 : idx >= 3 ? 0.5 : 0.34) * (idx === 4 ? 0.85 : 1);
+    spinBase = rot;
+
+    /* fatias: preview do fatiador subindo com o plano de corte */
+    sliceSet.forEach(l => {
+      const k = l.userData.k;
+      const on = scanK < 0 ? 0 : clamp((scanK - k) * 8, 0, 1);
+      l.material.opacity = sliceO * on * (0.35 + 0.65 * k);
+    });
+    scan.position.z = Z_MIN + clamp(scanK, 0, 1) * D + 0.004;
+    scanMat.opacity = idx === 2 && scanK > 0 && scanK < 1 ? 0.035 : 0;
+
+    /* impressão camada a camada */
+    printing = printP >= 0;
+    if (printing) {
+      const lf = printP * N_LAYERS;
+      const layer = Math.min(N_LAYERS - 1, Math.floor(lf));
+      const f = printP >= 1 ? 1 : lf - layer;
+      layerNow = printP >= 1 ? N_LAYERS : layer + 1;
+      reveal = printP >= 1 ? 999 : layer / N_LAYERS;
+      u.uLayerIdx.value = layer;
+      const at = pathAt(f);
+      const zTrail = Z_MIN + (layer + 0.5) * LAYER;
+      trails.forEach((m, s) => {
+        const segs = m.geometry.userData.segs;
+        const n = s < at.s ? segs : s === at.s ? at.i : 0;
+        m.geometry.setDrawRange(0, n * 6);
+        m.position.z = zTrail;
+      });
+      trailMat.opacity = printP >= 1 ? 0 : 0.95;
+      spark.position.set(at.x, at.y, zTrail + 0.003);
+      spark.material.opacity = hot * 0.9;
+      head.userData.nozzle = { x: at.x, y: at.y, z: Z_MIN + (layer + 1) * LAYER };
+    } else {
+      layerNow = idx === 4 ? N_LAYERS : 0;
+      trails.forEach(m => m.geometry.setDrawRange(0, 0));
+      trailMat.opacity = 0;
+      spark.material.opacity = 0;
+      /* bico estacionado acima do canto da mesa */
+      head.userData.nozzle = { x: 1.05, y: -1.05, z: Z_MAX + 0.9 };
+    }
+    head.userData.o = headO;
+    head.userData.hot = hot;
+
+    solid.visible = solidO > 0.005;
     matSolid.opacity = solidO;
     matSolid.transparent = solidO < 0.99;
     matSolid.depthWrite = solidO > 0.9;
     u.uReveal.value = reveal;
+    u.uCutZ.value = Z_MIN + (reveal < 900 ? reveal : 1) * D;
     u.uHot.value = hot;
     u.uBand.value = band;
-    gridHelper.material.opacity = gridO;
-    [axX, axY, axZ].forEach(a => { a.material.opacity = gridO * 0.8; });
-
-    /* fatias: ondas de camadas subindo */
-    const sweep = (local * 1.9) % 1.35;
-    sliceSet.forEach(l => {
-      const k = l.userData.k;
-      const wave = clamp(sliceO * 1.9 - Math.abs(k - sweep) * 2.6, 0, 1);
-      l.material.opacity = wave * (0.5 + 0.5 * k);
-      l.position.y = mix(Y_MIN, Y_MAX, k);
-    });
-
-    /* placas do fatiamento: empilham no lugar e depois se abrem no ar */
-    const sep = smoothstep(0.35, 1, local);
-    plateSet.forEach(mesh => {
-      const k = mesh.userData.k;
-      const appear = clamp((plates * 1.5) - k * 0.9, 0, 1);
-      mesh.visible = appear > 0.01;
-      const spread = (k - 0.5) * H * 1.45 * sep;
-      mesh.position.y = mix(Y_MIN + 0.02, Y_MAX - 0.02, 0.5) + spread;
-      mesh.rotation.y = rot;
-      mesh.material.opacity = appear * 0.5;
-      mesh.material.emissiveIntensity = 0.5 + appear * 1.4;
-    });
-    handles.material.opacity = handlesO * 0.9;
-
-    /* contorno quente da camada atual */
-    const revealY = reveal < 900 ? mix(Y_MIN, Y_MAX, reveal) : Y_MAX;
-    layerSet.forEach(l => {
-      l.material.opacity = hot > 0.01 ? 0.9 : 0;
-      l.position.y = revealY;
-    });
-    hotGlow.material.opacity = hot * 0.5;
-    hotGlow.position.y = revealY + 0.01;
-    nozzle.visible = idx === 3 && local > 0.03 && local < 0.96;
-    nozzle.position.set(0, revealY + 0.17, 0);
-
-    floorGlow.material.opacity = (idx === 0 ? 0.22 : idx >= 3 ? 0.5 : 0.34) * (idx === 4 ? 0.85 : 1);
-    solidRotBase = rot;
-    if (idx < 3) {
-      solid.rotation.y = rot;
-      wire.rotation.y = rot;
-      sketchGroup.rotation.y = rot * 0.55;
-    }
-    sliceSet.forEach(l => { l.rotation.y = rot; });
-    layerSet.forEach(l => { l.rotation.y = rot; });
   }
 
-  function setProgress(p, stateIndex) {
+  function placeHead() {
+    const n = head.userData.nozzle;
+    const o = head.userData.o || 0;
+    head.visible = o > 0.01;
+    rail.visible = head.visible;
+    if (!head.visible || !n) return;
+    stage.updateMatrixWorld(true);
+    tmp.set(n.x, n.y, n.z);
+    tilt.localToWorld(tmp);
+    stage.worldToLocal(tmp);
+    tmp.y += (1 - o) * 0.8;
+    if (head.position.lengthSq() === 0) head.position.copy(tmp);
+    head.position.lerp(tmp, printing ? 0.5 : 0.12);
+    rail.position.set(0, head.position.y + 0.36, head.position.z);
+    railMat.opacity = o * 0.95;
+    rail.children[0].material.opacity = o * 0.8;
+    head.traverse(c => { if (c.material && c.material !== head.userData.brass) { c.material.transparent = true; c.material.opacity = o; } });
+    const hot = head.userData.hot || 0;
+    head.userData.brass.emissiveIntensity = 0.2 + hot * 1.6;
+    head.userData.light.intensity = hot * 4.5;
+    head.userData.fanHub.rotation.z += 0.3;
+  }
+
+  function setProgress(p) {
     progress = clamp(p, 0, 1);
-    const idx = stateIndex === undefined ? phaseRange(progress)[0] : stateIndex;
-    applyState(idx);
-    return STATE[idx];
+    return STATE[phaseRange(progress)[0]];
   }
 
   /* ── loop ── */
   const clock = new THREE.Clock();
   renderer.setAnimationLoop(() => {
     if (!running) return;
-    const dt = Math.min(clock.getDelta(), 0.05);
     frame++;
     if (!visible || document.hidden) return;
+
+    /* suaviza o scroll: o bico desliza em vez de saltar */
+    shown += (progress - shown) * 0.12;
+    if (Math.abs(progress - shown) < 0.00005) shown = progress;
+    applyState(shown);
 
     pointerSmooth.x += (pointer.x - pointerSmooth.x) * 0.055;
     pointerSmooth.y += (pointer.y - pointerSmooth.y) * 0.055;
 
-    const idx = phaseRange(progress)[0];
-    if (idx >= 3) {
-      /* vai-e-vem lento: mostra a espessura sem nunca perder a leitura do símbolo */
-      const swayAmp = (CFG.sway || 0.5) * (idx === 4 ? 1 : 0.6);
-      const sway = Math.sin(clock.elapsedTime * 0.32) * swayAmp;
-      const target = solidRotBase + sway;
-      solid.rotation.y += (target - solid.rotation.y) * 0.06;
-      wire.rotation.y = solid.rotation.y;
-      sketchGroup.rotation.y = solid.rotation.y * 0.55;
-      sliceSet.forEach(l => { l.rotation.y = solid.rotation.y; });
-      layerSet.forEach(l => { l.rotation.y = solid.rotation.y; });
-    }
+    const idx = curIdx;
+    const swayAmp = idx === 4 ? (CFG.sway || 0.5) : idx === 3 ? 0.08 : 0;
+    const target = spinBase + Math.sin(clock.elapsedTime * 0.32) * swayAmp;
+    spin.rotation.y += (target - spin.rotation.y) * 0.08;
 
     stageX += (stageXTarget - stageX) * 0.045;
+    camFlat += (camFlatTarget - camFlat) * 0.07;
     stage.position.x = stageX;
-    stage.position.y = (stage.userData.baseY || 0) + Math.sin(clock.elapsedTime * 0.75) * 0.035 + (idx >= 4 ? 0.05 : 0);
-    stage.rotation.x = pointerSmooth.y * 0.07;
-    stage.rotation.z = -pointerSmooth.x * 0.025;
+    const baseY = stage.userData.baseY || 0;
+    stage.position.y = baseY * (1 - camFlat * 0.5) + Math.sin(clock.elapsedTime * 0.75) * 0.03 * (1 - camFlat) + (idx >= 4 ? 0.05 : 0);
+    stage.rotation.x = pointerSmooth.y * 0.05;
+    stage.rotation.z = -pointerSmooth.x * 0.02;
 
+    placeHead();
+
+    /* câmera: frontal nas etapas digitais, de cima (3/4) na mesa de impressão */
     camera.position.x = pointerSmooth.x * 0.3;
-    camera.position.y = 0.1 - pointerSmooth.y * 0.2;
-    camera.lookAt(stageX * 0.45, (stage.userData.baseY || 0) * 0.35, 0);
+    camera.position.y = mix(0.1, portrait ? 4.6 : 3.7, camFlat) - pointerSmooth.y * 0.2;
+    camera.position.z = dist0 * mix(1, portrait ? 1.02 : 0.74, camFlat);
+    camera.lookAt(stageX * 0.45, mix(baseY * 0.35, BED_Y + 0.05 + baseY * 0.4, camFlat), 0);
+    camera.updateMatrixWorld();
+    solid.updateMatrixWorld();
+    matSolid.userData.uniforms.uCamL.value.copy(camera.position);
+    solid.worldToLocal(matSolid.userData.uniforms.uCamL.value);
 
     [dustPurple, dustYellow].forEach((pts, k) => {
       const pos = pts.geometry.attributes.position;
@@ -656,7 +807,6 @@ export function createProcessScene(canvas, opts = {}) {
       pts.material.opacity = mix(0.2, 0.48, idx >= 3 ? 1 : 0.35);
       pts.rotation.y = clock.elapsedTime * 0.012;
     });
-    nozzle.rotation.y += dt * 1.6;
 
     renderer.render(scene, camera);
   });
@@ -676,7 +826,7 @@ export function createProcessScene(canvas, opts = {}) {
   return {
     stateName: i => STATE[i],
     setProgress,
-    setState: applyState,
+    layerInfo: () => ({ layer: layerNow, total: N_LAYERS }),
     resize: fit,
     setRunning: v => { running = v; },
     dispose() { ro.disconnect(); renderer.dispose(); }
