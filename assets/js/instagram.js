@@ -13,7 +13,7 @@
   if (!grid || !FEED) return;
 
   var CACHE = 'magic3d_ig_v1';
-  var TTL = 30 * 60 * 1000;
+  var TTL = 5 * 60 * 1000;
   var REDUCED = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
   function esc(t) {
@@ -111,17 +111,22 @@
     });
   }
 
-  /* cache curto no navegador: a seção aparece instantânea na volta */
+  /* mostra na hora o que está guardado e sempre confere o feed:
+     post novo no Instagram aparece sem precisar mexer no site */
+  var cached = null;
   try {
-    var c = JSON.parse(localStorage.getItem(CACHE) || 'null');
-    if (c && c.url === FEED && Date.now() - c.t < TTL) { render(c.d); return; }
-  } catch (e) { /* noop */ }
+    cached = JSON.parse(localStorage.getItem(CACHE) || 'null');
+    if (cached && cached.url === FEED) render(cached.d); else cached = null;
+  } catch (e) { cached = null; }
+  if (cached && Date.now() - cached.t < TTL) return;
 
-  fetch(FEED, { mode: 'cors' })
+  fetch(FEED, { mode: 'cors', cache: 'no-cache' })
     .then(function (r) { if (!r.ok) throw new Error(r.status); return r.json(); })
     .then(function (d) {
-      render(d);
+      var novo = JSON.stringify((d.posts || []).map(function (p) { return p.id; }));
+      var antigo = cached ? JSON.stringify((cached.d.posts || []).map(function (p) { return p.id; })) : '';
+      if (novo !== antigo) render(d);
       try { localStorage.setItem(CACHE, JSON.stringify({ url: FEED, t: Date.now(), d: d })); } catch (e) { /* noop */ }
     })
-    .catch(function () { /* mantém a grade estática */ });
+    .catch(function () { /* mantém o que já está na tela */ });
 })();

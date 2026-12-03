@@ -49,7 +49,7 @@ window.MAGIC3D = {
   /* Feed automático do Instagram (Behold.so → "JSON feed").
      Cole aqui a URL do feed, ex.: 'https://feeds.behold.so/AbCdEf123'.
      Vazio = a seção mostra fotos das peças com link para o perfil. */
-  instagramFeed: '',
+  instagramFeed: 'https://feeds.behold.so/R6eYkbXEFBa0wCq5bht3',
   email: 'magic3dimpressao@gmail.com',
   cidade: 'Anápolis · GO',
 
