@@ -4,7 +4,7 @@
    IMPRESSÃO → PRODUTO FINAL, além do viewport interativo.
    Se WebGL não estiver disponível, ativa o fallback SVG animado.
    ══════════════════════════════════════════════════════════════ */
-import { createProcessScene, createViewer, webglSupported } from './scene.js';
+import { createProcessScene, createViewer, webglSupported } from './scene.js?v=20261203b';
 
 const CFG = window.MAGIC3D || {};
 const SCENE = CFG.scene || {};
