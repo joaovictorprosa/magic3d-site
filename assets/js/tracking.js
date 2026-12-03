@@ -132,6 +132,8 @@
     var node = tpl.content.cloneNode(true);
     var q = function (sel) { return node.querySelector(sel); };
 
+    /* controle interno da equipe: o cliente vê só "Pagamento" */
+    if (p.status === 'Pagamento em atraso') p.status = 'Pagamento';
     var codigo = p.codigo || input.value;
     var idx = STATUSES.indexOf(p.status);
     var primeiro = (p.cliente || '').trim().split(/\s+/)[0];
