@@ -32,7 +32,7 @@ window.MAGIC3D = {
     /* reserva: se a nova ainda não existir na base, usa a antiga do app */
     rpcFallback: 'pedido_por_codigo',
     /* etapas exatamente como o app usa (ordem importa) */
-    statuses: ['Orçamento', 'Aguardando pagamento', 'Moldagem', 'Produção', 'Acabamento', 'Pagamento', 'Finalizado']
+    statuses: ['Orçamento', 'Moldagem', 'Produção', 'Acabamento', 'Pagamento', 'Finalizado']
   },
 
   /* Mensagens específicas por seção (o CTA certo abre a conversa certa) */

@@ -45,8 +45,8 @@
     .process__gl { display: none !important; }
   </style>
 </noscript>
-<link rel="stylesheet" href="assets/css/base.css?v=20261203b">
-<link rel="stylesheet" href="assets/css/sections.css?v=20261203b">
+<link rel="stylesheet" href="assets/css/base.css?v=20261203c">
+<link rel="stylesheet" href="assets/css/sections.css?v=20261203c">
 
 <script type="application/ld+json">
 {
@@ -912,14 +912,14 @@
 <script src="vendor/gsap.min.js" defer></script>
 <script src="vendor/ScrollTrigger.min.js" defer></script>
 <script src="vendor/lenis.min.js" defer></script>
-<script src="assets/js/config.js?v=20261203b" defer></script>
-<script src="assets/js/motion.js?v=20261203b" defer></script>
-<script src="assets/js/spark-defs.js?v=20261203b" defer></script>
-<script src="assets/js/instagram.js?v=20261203b" defer></script>
+<script src="assets/js/config.js?v=20261203c" defer></script>
+<script src="assets/js/motion.js?v=20261203c" defer></script>
+<script src="assets/js/spark-defs.js?v=20261203c" defer></script>
+<script src="assets/js/instagram.js?v=20261203c" defer></script>
 <script type="module">
   /* A cena 3D (three.js + GLB) entra DEPOIS da primeira tela: em 4G ruim
      o hero não fica esperando 830 KB de biblioteca + modelo. */
-  var carrega3D = function () { import('./assets/js/main.js?v=20261203b').catch(function () {}); };
+  var carrega3D = function () { import('./assets/js/main.js?v=20261203c').catch(function () {}); };
   var quando = function () {
     if (window.requestIdleCallback) requestIdleCallback(carrega3D, { timeout: 1200 });
     else setTimeout(carrega3D, 300);

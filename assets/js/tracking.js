@@ -15,7 +15,7 @@
   var loading = $('#cliLoading'), erro = $('#cliErro'), search = $('#cliSearch');
   if (!form || !input) return;
 
-  var STATUSES = APP.statuses || ['Orçamento', 'Aguardando pagamento', 'Moldagem', 'Produção', 'Acabamento', 'Pagamento', 'Finalizado'];
+  var STATUSES = APP.statuses || ['Orçamento', 'Moldagem', 'Produção', 'Acabamento', 'Pagamento', 'Finalizado'];
   var appURL = (APP.url || '').replace(/\/$/, '');
   var rastreioURL = appURL + (APP.rastreio || '/acompanhar');
 
@@ -134,6 +134,7 @@
 
     /* controle interno da equipe: o cliente vê só "Pagamento" */
     if (p.status === 'Pagamento em atraso') p.status = 'Pagamento';
+    if (p.status === 'Aguardando pagamento') p.status = 'Moldagem';
     var codigo = p.codigo || input.value;
     var idx = STATUSES.indexOf(p.status);
     var primeiro = (p.cliente || '').trim().split(/\s+/)[0];
