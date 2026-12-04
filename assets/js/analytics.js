@@ -15,6 +15,9 @@
    · personalizar_peca     variante
    · secao_visualizada     secao
    · acompanhar_pedido     resultado, status_pedido
+
+   Meta Pixel: contato_whatsapp → Contact · ver_peca → ViewContent
+              · pedido encontrado → AcompanharPedido (personalizado)
    ══════════════════════════════════════════════════════════════ */
 (function () {
   'use strict';
@@ -33,6 +36,19 @@
       if (v !== undefined && v !== null && v !== '') msg[k] = String(v).slice(0, 100);
     });
     window.dataLayer.push(msg);
+    meta(evento, msg);
+  }
+
+  /* eventos padrão do Meta Pixel (para anúncios no Instagram/Facebook) */
+  function meta(evento, m) {
+    if (typeof window.fbq !== 'function') return;
+    if (evento === 'contato_whatsapp') {
+      window.fbq('track', 'Contact', { content_name: m.peca_nome || m.contexto || 'whatsapp', content_category: m.link_local });
+    } else if (evento === 'ver_peca') {
+      window.fbq('track', 'ViewContent', { content_name: m.peca_nome, content_category: m.peca_categoria, content_type: 'product' });
+    } else if (evento === 'acompanhar_pedido' && m.resultado === 'encontrado') {
+      window.fbq('trackCustom', 'AcompanharPedido', { status_pedido: m.status_pedido });
+    }
   }
   window.m3dTrack = track;
 
