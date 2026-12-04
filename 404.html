@@ -1,6 +1,20 @@
 <!DOCTYPE html>
 <html lang="pt-BR">
 <head>
+<!-- Consentimento (LGPD): padrão restrito até o visitante escolher -->
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){dataLayer.push(arguments);}
+  (function () {
+    var c = null;
+    try { var v = JSON.parse(localStorage.getItem('m3d_consent') || 'null'); if (v && Date.now() - v.t < 15724800000) c = v.c; } catch (e) {}
+    var ok = c === 'granted' ? 'granted' : 'denied';
+    gtag('consent', 'default', { ad_storage: ok, ad_user_data: ok, ad_personalization: ok, analytics_storage: ok,
+      functionality_storage: 'granted', security_storage: 'granted', wait_for_update: 500 });
+    gtag('set', 'ads_data_redaction', ok !== 'granted');
+    window.__m3dConsent = c;
+  })();
+</script>
 <!-- Google tag (Analytics · GTM-NRXTB7T2) -->
 <script async src="https://www.googletagmanager.com/gtm.js?id=GTM-NRXTB7T2"></script>
 <script>
@@ -25,6 +39,7 @@ n.queue=[];t=b.createElement(e);t.async=!0;
 t.src=v;s=b.getElementsByTagName(e)[0];
 s.parentNode.insertBefore(t,s)}(window, document,'script',
 'https://connect.facebook.net/en_US/fbevents.js');
+if (window.__m3dConsent !== 'granted') fbq('consent', 'revoke');
 fbq('init', '2625131334565184');
 fbq('track', 'PageView');
 </script>
@@ -44,9 +59,6 @@ fbq('track', 'PageView');
 <noscript><iframe src="https://www.googletagmanager.com/ns.html?id=GTM-5QSKW49W"
 height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
 <!-- End Google Tag Manager (noscript) -->
-<!-- Meta Pixel (noscript) -->
-<noscript><img height="1" width="1" style="display:none" alt=""
-src="https://www.facebook.com/tr?id=2625131334565184&amp;ev=PageView&amp;noscript=1"></noscript>
 
 <a class="skip" href="#conteudo">Ir para o conteúdo</a>
 
@@ -110,12 +122,15 @@ src="https://www.facebook.com/tr?id=2625131334565184&amp;ev=PageView&amp;noscrip
     <a data-whatsapp href="https://wa.me/5562984215576?text=Ol%C3%A1%2C%20Magic%203D%21%20Vim%20pelo%20site%20e%20gostaria%20de%20um%20or%C3%A7amento%20de%20uma%20pe%C3%A7a%20impressa%20em%203D.%20Posso%20te%20contar%20o%20que%20eu%20preciso%3F%20%F0%9F%98%8A">WhatsApp</a>
     <a href="https://www.instagram.com/magic3dimp" target="_blank" rel="noopener">@magic3dimp</a>
     <a href="mailto:magic3dimpressao@gmail.com">magic3dimpressao@gmail.com</a>
+    <a href="/privacidade">Privacidade</a>
+    <a href="#" data-cookies>Cookies</a>
     <a href="/">Voltar ao site</a>
   </p>
 </footer>
 
 <script src="/assets/js/config.js"></script>
-<script src="/assets/js/analytics.js?v=20261204c"></script>
+<script src="/assets/js/analytics.js?v=20261204d"></script>
+<script src="/assets/js/consent.js?v=20261204d"></script>
 <script>
   /* links de WhatsApp desta página (o motion.js do site não roda aqui) */
   (function () {

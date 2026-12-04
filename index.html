@@ -1,6 +1,20 @@
 <!DOCTYPE html>
 <html lang="pt-BR">
 <head>
+<!-- Consentimento (LGPD): padrão restrito até o visitante escolher -->
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){dataLayer.push(arguments);}
+  (function () {
+    var c = null;
+    try { var v = JSON.parse(localStorage.getItem('m3d_consent') || 'null'); if (v && Date.now() - v.t < 15724800000) c = v.c; } catch (e) {}
+    var ok = c === 'granted' ? 'granted' : 'denied';
+    gtag('consent', 'default', { ad_storage: ok, ad_user_data: ok, ad_personalization: ok, analytics_storage: ok,
+      functionality_storage: 'granted', security_storage: 'granted', wait_for_update: 500 });
+    gtag('set', 'ads_data_redaction', ok !== 'granted');
+    window.__m3dConsent = c;
+  })();
+</script>
 <!-- Google tag (Analytics · GTM-NRXTB7T2) -->
 <script async src="https://www.googletagmanager.com/gtm.js?id=GTM-NRXTB7T2"></script>
 <script>
@@ -25,6 +39,7 @@ n.queue=[];t=b.createElement(e);t.async=!0;
 t.src=v;s=b.getElementsByTagName(e)[0];
 s.parentNode.insertBefore(t,s)}(window, document,'script',
 'https://connect.facebook.net/en_US/fbevents.js');
+if (window.__m3dConsent !== 'granted') fbq('consent', 'revoke');
 fbq('init', '2625131334565184');
 fbq('track', 'PageView');
 </script>
@@ -111,9 +126,6 @@ fbq('track', 'PageView');
 <noscript><iframe src="https://www.googletagmanager.com/ns.html?id=GTM-5QSKW49W"
 height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
 <!-- End Google Tag Manager (noscript) -->
-<!-- Meta Pixel (noscript) -->
-<noscript><img height="1" width="1" style="display:none" alt=""
-src="https://www.facebook.com/tr?id=2625131334565184&amp;ev=PageView&amp;noscript=1"></noscript>
 
 <!-- ══════════════ SEÇÃO 0 — LOADER ══════════════ -->
 <div class="loader" id="loader" role="status" aria-live="polite" aria-label="Carregando o site">
@@ -894,6 +906,8 @@ src="https://www.facebook.com/tr?id=2625131334565184&amp;ev=PageView&amp;noscrip
     <li><a href="https://www.instagram.com/magic3dimp" target="_blank" rel="noopener">@magic3dimp</a></li>
     <li><a href="mailto:magic3dimpressao@gmail.com">magic3dimpressao@gmail.com</a></li>
     <li>Anápolis · GO</li>
+    <li><a href="/privacidade">Privacidade</a></li>
+    <li><a href="#" data-cookies>Preferências de cookies</a></li>
     <li><a class="footer__equipe" data-app href="https://app.magic3dimpressao.com.br/login" target="_blank" rel="noopener">Área da equipe ↗</a></li>
   </ul>
 
@@ -951,7 +965,8 @@ src="https://www.facebook.com/tr?id=2625131334565184&amp;ev=PageView&amp;noscrip
 <script src="assets/js/motion.js?v=20261204a" defer></script>
 <script src="assets/js/spark-defs.js?v=20261204a" defer></script>
 <script src="assets/js/instagram.js?v=20261204a" defer></script>
-<script src="assets/js/analytics.js?v=20261204c" defer></script>
+<script src="assets/js/analytics.js?v=20261204d" defer></script>
+<script src="assets/js/consent.js?v=20261204d" defer></script>
 <script type="module">
   /* A cena 3D (three.js + GLB) entra DEPOIS da primeira tela: em 4G ruim
      o hero não fica esperando 830 KB de biblioteca + modelo. */
