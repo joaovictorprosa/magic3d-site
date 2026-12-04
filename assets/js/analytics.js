@@ -39,8 +39,8 @@
   function secaoDe(el) {
     var s = el.closest('section[id], header[id], footer, nav, dialog, [role="dialog"], .lb');
     if (!s) return 'pagina';
-    if (s.id) return s.id;
     if (s.classList.contains('lb')) return 'lightbox';
+    if (s.id) return s.id;
     return s.tagName.toLowerCase();
   }
   function textoDe(a) {
@@ -112,7 +112,8 @@
     track('personalizar_peca', { variante: b.dataset.variant || textoDe(b) });
   }, true);
 
-  /* ── seções vistas (uma vez cada, com metade na tela) ── */
+  /* ── seções vistas (uma vez cada): conta quando a seção cruza o meio
+     da tela — funciona também para seções muito altas (processo, galeria) ── */
   function observaSecoes() {
     if (!('IntersectionObserver' in window)) return;
     var vistas = {};
@@ -125,8 +126,11 @@
           io.unobserve(en.target);
         }
       });
-    }, { threshold: 0.35 });
-    document.querySelectorAll('main section[id], body > section[id]').forEach(function (s) { io.observe(s); });
+    }, { threshold: 0, rootMargin: '-45% 0px -45% 0px' });
+    document.querySelectorAll('main section[id], body > section[id]').forEach(function (s) {
+      if (/^cli/.test(s.id)) return;   /* estados internos da página de acompanhamento */
+      io.observe(s);
+    });
   }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', observaSecoes);
   else observaSecoes();
