@@ -59,8 +59,8 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
     .process__gl { display: none !important; }
   </style>
 </noscript>
-<link rel="stylesheet" href="assets/css/base.css?v=20261203c">
-<link rel="stylesheet" href="assets/css/sections.css?v=20261203c">
+<link rel="stylesheet" href="assets/css/base.css?v=20261204a">
+<link rel="stylesheet" href="assets/css/sections.css?v=20261204a">
 
 <script type="application/ld+json">
 {
@@ -672,7 +672,7 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
         <h2 class="ig__title reveal-up">Direto da <em>mesa de impressão</em>.</h2>
         <p class="ig__lead reveal-up">Timelapses, peças saindo da máquina e encomendas a caminho de casa. Tudo que a gente posta aparece aqui.</p>
       </div>
-      <a class="ig__profile reveal-up" href="https://www.instagram.com/magic3dimp" target="_blank" rel="noopener" data-cursor="link">
+      <a class="ig__profile reveal-up" aria-label="Seguir @magic3dimp no Instagram" href="https://www.instagram.com/magic3dimp" target="_blank" rel="noopener" data-cursor="link">
         <span class="ig__avatar" aria-hidden="true">
           <img id="igAvatar" src="assets/img/icons-192.png" alt="" width="56" height="56" decoding="async">
         </span>
@@ -930,14 +930,15 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
 <script src="vendor/gsap.min.js" defer></script>
 <script src="vendor/ScrollTrigger.min.js" defer></script>
 <script src="vendor/lenis.min.js" defer></script>
-<script src="assets/js/config.js?v=20261203c" defer></script>
-<script src="assets/js/motion.js?v=20261203c" defer></script>
-<script src="assets/js/spark-defs.js?v=20261203c" defer></script>
-<script src="assets/js/instagram.js?v=20261203c" defer></script>
+<script src="assets/js/config.js?v=20261204a" defer></script>
+<script src="assets/js/motion.js?v=20261204a" defer></script>
+<script src="assets/js/spark-defs.js?v=20261204a" defer></script>
+<script src="assets/js/instagram.js?v=20261204a" defer></script>
+<script src="assets/js/analytics.js?v=20261204a" defer></script>
 <script type="module">
   /* A cena 3D (three.js + GLB) entra DEPOIS da primeira tela: em 4G ruim
      o hero não fica esperando 830 KB de biblioteca + modelo. */
-  var carrega3D = function () { import('./assets/js/main.js?v=20261203c').catch(function () {}); };
+  var carrega3D = function () { import('./assets/js/main.js?v=20261204a').catch(function () {}); };
   var quando = function () {
     if (window.requestIdleCallback) requestIdleCallback(carrega3D, { timeout: 1200 });
     else setTimeout(carrega3D, 300);

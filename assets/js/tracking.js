@@ -251,6 +251,7 @@
     if (codigo.replace(/-/g, '').length < 4) {
       input.classList.add('is-erro');
       input.focus();
+      if (window.m3dTrack) window.m3dTrack('acompanhar_pedido', { resultado: 'codigo_invalido' });
       mostraErro('Código incompleto', 'O código tem o formato MG-XXXXX. Confere o que veio no WhatsApp?');
       return;
     }
@@ -259,13 +260,16 @@
 
     consulta(codigo).then(function (p) {
       if (!p) {
+        if (window.m3dTrack) window.m3dTrack('acompanhar_pedido', { resultado: 'nao_encontrado' });
         mostraErro('Pedido não encontrado',
           'Não achamos nenhum pedido com o código ' + codigo + '. Confere se digitou certinho ou fala com a gente no WhatsApp — resolvemos rapidinho.');
         return;
       }
       guardaRecente(p.codigo || codigo);
+      if (window.m3dTrack) window.m3dTrack('acompanhar_pedido', { resultado: 'encontrado', status_pedido: p.status === 'Pagamento em atraso' ? 'Pagamento' : p.status });
       desenha(p);
     }).catch(function (e) {
+      if (window.m3dTrack) window.m3dTrack('acompanhar_pedido', { resultado: 'erro' });
       mostraErro('Não foi possível consultar agora',
         'Tivemos um problema de conexão. Tenta de novo em alguns instantes ou fala com a gente no WhatsApp.');
       if (window.console) console.warn('[Magic 3D] rastreio:', e.message);
