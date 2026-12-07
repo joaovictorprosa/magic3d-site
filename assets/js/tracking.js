@@ -15,7 +15,7 @@
   var loading = $('#cliLoading'), erro = $('#cliErro'), search = $('#cliSearch');
   if (!form || !input) return;
 
-  var STATUSES = APP.statuses || ['Orçamento', 'Moldagem', 'Produção', 'Acabamento', 'Pagamento', 'Finalizado'];
+  var STATUSES = APP.statuses || ['Orçamento', 'Moldagem', 'Produção', 'Acabamento', 'Para entrega', 'Pagamento', 'Finalizado'];
   var appURL = (APP.url || '').replace(/\/$/, '');
   var rastreioURL = appURL + (APP.rastreio || '/acompanhar');
 
@@ -154,7 +154,7 @@
       q('[data-descricao]').hidden = false;
     }
 
-    /* linha do tempo com as 7 etapas */
+    /* linha do tempo com as etapas */
     var ol = q('[data-timeline]');
     STATUSES.forEach(function (nome, i) {
       var li = document.createElement('li');
